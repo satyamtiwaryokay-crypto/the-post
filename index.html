@@ -87,12 +87,31 @@ Already have an account? <a onclick="showLogin()">Log In</a>
 </p>
 </section>
 
-<section id="dashboard" style="display:none;text-align:center;padding:80px 20px">
-<h1>Welcome to THE POST!</h1>
-<p id="userEmail" style="margin:20px"></p>
-<button class="primary" onclick="logout()">Log Out</button>
-</section>
+<section id="dashboard" style="display:none;text-align:center;padding:50px 20px">
 
+  <h1>Welcome to THE POST!</h1>
+
+  <div style="margin:30px auto;max-width:400px;background:white;padding:30px;border-radius:15px;box-shadow:0 2px 12px #ddd">
+
+    <div style="width:100px;height:100px;border-radius:50%;background:#e8efff;color:#2463eb;display:flex;align-items:center;justify-content:center;font-size:40px;margin:auto">
+      👤
+    </div>
+
+    <h2>My Profile</h2>
+
+    <p id="userEmail" style="margin:15px"></p>
+
+    <input id="profileName" type="text" placeholder="Enter your full name" style="width:100%;padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:8px">
+
+    <button class="primary" onclick="saveProfile()">Save Profile</button>
+
+    <p id="profileMessage"></p>
+
+  </div>
+
+  <button class="primary" onclick="logout()">Log Out</button>
+
+</section>
 <footer>© 2026 THE POST. All rights reserved.</footer>
 
 <script type="module">
