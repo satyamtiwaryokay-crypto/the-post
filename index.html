@@ -197,7 +197,31 @@ message.textContent = error.message;
 btn.disabled = false;
 }
 });
+window.saveProfile = async function() {
+  const user = auth.currentUser;
+  const name = document.getElementById("profileName").value.trim();
+  const message = document.getElementById("profileMessage");
 
+  if (!user) {
+    message.textContent = "Please login first.";
+    return;
+  }
+
+  if (!name) {
+    message.textContent = "Please enter your name.";
+    return;
+  }
+
+  try {
+    await updateProfile(user, {
+      displayName: name
+    });
+
+    message.textContent = "Profile saved successfully!";
+  } catch (error) {
+    message.textContent = error.message;
+  }
+};
 window.logout = async function(){
 await signOut(auth);
 };
