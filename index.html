@@ -4,77 +4,200 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>THE POST — Connect the World</title>
+
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#f7f9fc;color:#172033}
 header{height:75px;background:white;display:flex;align-items:center;justify-content:space-between;padding:0 7%;box-shadow:0 2px 12px #0000000d}
-.logo{font-size:27px;font-weight:900;color:#2463eb;letter-spacing:-1px}
-nav{display:flex;gap:25px}
-nav a{text-decoration:none;color:#555;font-size:15px}
-.actions{display:flex;gap:12px}
-button{padding:12px 22px;border-radius:9px;font-size:14px;font-weight:bold;cursor:pointer}
-.login{background:white;border:1px solid #ddd}
-.signup{background:#2463eb;color:white;border:1px solid #2463eb}
-.hero{text-align:center;padding:120px 20px 90px}
-.hero h1{font-size:clamp(42px,7vw,76px);font-weight:900;letter-spacing:-3px}
+.logo{font-size:27px;font-weight:900;color:#2463eb}
+.actions{display:flex;gap:10px}
+button{padding:12px 20px;border-radius:9px;font-weight:bold;cursor:pointer;border:0}
+.primary{background:#2463eb;color:white}
+.secondary{background:white;border:1px solid #ddd}
+.hero{text-align:center;padding:90px 20px}
+.hero h1{font-size:clamp(40px,7vw,70px)}
 .hero h1 span{color:#2463eb}
-.hero p{max-width:600px;margin:25px auto;color:#697386;font-size:18px;line-height:1.8}
-.hero .signup{font-size:17px;padding:16px 35px}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:1050px;margin:20px auto 80px;padding:0 20px}
-.feature{background:white;border:1px solid #e8edf5;padding:30px;border-radius:16px}
+.hero p{max-width:600px;margin:20px auto 30px;color:#697386;line-height:1.7}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1000px;margin:0 auto 70px;padding:20px}
+.feature{background:white;padding:30px;border:1px solid #e8edf5;border-radius:15px}
 .feature h3{margin:12px 0}
-.feature p{color:#718096;line-height:1.6;font-size:14px}
-footer{text-align:center;padding:30px;color:#8791a2;background:white}
+.feature p{color:#718096;line-height:1.6}
+.auth{display:none;background:white;max-width:420px;margin:20px auto 70px;padding:30px;border-radius:16px;box-shadow:0 5px 30px #00000010}
+.auth h2{text-align:center;margin-bottom:20px}
+.auth input{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
+.auth button{width:100%;margin-top:12px}
+.auth p{text-align:center;margin-top:18px;font-size:14px}
+.auth a{color:#2463eb;cursor:pointer}
+#message{text-align:center;margin-top:15px;font-size:14px}
+footer{text-align:center;padding:25px;color:#8791a2;background:white}
 @media(max-width:700px){
-nav{display:none}
-header{padding:0 18px}
-.logo{font-size:23px}
-.actions{gap:7px}
-button{padding:10px 13px}
-.hero{padding:90px 18px 65px}
+header{padding:0 15px}
+.logo{font-size:22px}
+.hero{padding:65px 15px}
 .features{grid-template-columns:1fr}
 }
 </style>
 </head>
+
 <body>
+
 <header>
 <div class="logo">THE POST</div>
-<nav>
-<a href="#">Home</a>
-<a href="#">Explore</a>
-<a href="#">Communities</a>
-<a href="#">About</a>
-</nav>
 <div class="actions">
-<button class="login">Log In</button>
-<button class="signup">Sign Up</button>
+<button class="secondary" onclick="showLogin()">Log In</button>
+<button class="primary" onclick="showSignup()">Sign Up</button>
 </div>
 </header>
 
-<section class="hero">
+<section class="hero" id="home">
 <h1>Connect. Share. <span>Discover.</span></h1>
 <p>One world. One platform. Connect with people, share your moments and discover communities around the globe.</p>
-<button class="signup">Join The Post</button>
+<button class="primary" onclick="showSignup()">Join The Post</button>
 </section>
 
-<section class="features">
+<section class="features" id="features">
 <div class="feature">
-<div>📸</div>
-<h3>Share Moments</h3>
-<p>Share photos, videos and your everyday experiences with the world.</p>
+<h3>📸 Share Moments</h3>
+<p>Share photos, videos and your everyday experiences.</p>
 </div>
 <div class="feature">
-<div>🌍</div>
-<h3>Explore the World</h3>
-<p>Discover new people, ideas, trends and communities.</p>
+<h3>🌍 Explore the World</h3>
+<p>Discover new people, ideas and communities.</p>
 </div>
 <div class="feature">
-<div>💬</div>
-<h3>Stay Connected</h3>
+<h3>💬 Stay Connected</h3>
 <p>Build connections and communicate with people everywhere.</p>
 </div>
 </section>
 
+<section class="auth" id="auth">
+<h2 id="formTitle">Create Account</h2>
+
+<form id="authForm">
+<input id="name" type="text" placeholder="Full Name" required>
+<input id="email" type="email" placeholder="Email Address" required>
+<input id="password" type="password" placeholder="Password (minimum 6 characters)" minlength="6" required>
+<button class="primary" id="submitBtn" type="submit">Create Account</button>
+</form>
+
+<div id="message"></div>
+
+<p id="switchText">
+Already have an account? <a onclick="showLogin()">Log In</a>
+</p>
+</section>
+
+<section id="dashboard" style="display:none;text-align:center;padding:80px 20px">
+<h1>Welcome to THE POST!</h1>
+<p id="userEmail" style="margin:20px"></p>
+<button class="primary" onclick="logout()">Log Out</button>
+</section>
+
 <footer>© 2026 THE POST. All rights reserved.</footer>
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+getAuth,
+createUserWithEmailAndPassword,
+signInWithEmailAndPassword,
+signOut,
+onAuthStateChanged,
+updateProfile
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyBcLS_AQ20wU_VEtLoWo2XFMRkhzaTyQpQ",
+authDomain: "the-post-e7be8.firebaseapp.com",
+projectId: "the-post-e7be8",
+storageBucket: "the-post-e7be8.firebasestorage.app",
+messagingSenderId: "104049204042",
+appId: "1:104049204042:web:4885c4f72952a5b1cfbfb3",
+measurementId: "G-SY8Z1CW8JZ"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+let mode = "signup";
+
+window.showSignup = function(){
+mode = "signup";
+document.getElementById("auth").style.display = "block";
+document.getElementById("home").style.display = "none";
+document.getElementById("features").style.display = "none";
+document.getElementById("dashboard").style.display = "none";
+document.getElementById("name").style.display = "block";
+document.getElementById("formTitle").textContent = "Create Account";
+document.getElementById("submitBtn").textContent = "Create Account";
+document.getElementById("switchText").innerHTML =
+'Already have an account? <a onclick="showLogin()">Log In</a>';
+document.getElementById("message").textContent = "";
+};
+
+window.showLogin = function(){
+mode = "login";
+document.getElementById("auth").style.display = "block";
+document.getElementById("home").style.display = "none";
+document.getElementById("features").style.display = "none";
+document.getElementById("dashboard").style.display = "none";
+document.getElementById("name").style.display = "none";
+document.getElementById("formTitle").textContent = "Welcome Back";
+document.getElementById("submitBtn").textContent = "Log In";
+document.getElementById("switchText").innerHTML =
+'New here? <a onclick="showSignup()">Create Account</a>';
+document.getElementById("message").textContent = "";
+};
+
+document.getElementById("authForm").addEventListener("submit",async(e)=>{
+e.preventDefault();
+
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+const name = document.getElementById("name").value.trim();
+const message = document.getElementById("message");
+const btn = document.getElementById("submitBtn");
+
+btn.disabled = true;
+message.textContent = "Please wait...";
+
+try{
+if(mode === "signup"){
+const result = await createUserWithEmailAndPassword(auth,email,password);
+await updateProfile(result.user,{displayName:name});
+message.textContent = "Account created successfully!";
+}else{
+await signInWithEmailAndPassword(auth,email,password);
+message.textContent = "Login successful!";
+}
+}catch(error){
+message.textContent = error.message;
+}finally{
+btn.disabled = false;
+}
+});
+
+window.logout = async function(){
+await signOut(auth);
+};
+
+onAuthStateChanged(auth,(user)=>{
+if(user){
+document.getElementById("auth").style.display = "none";
+document.getElementById("home").style.display = "none";
+document.getElementById("features").style.display = "none";
+document.getElementById("dashboard").style.display = "block";
+document.getElementById("userEmail").textContent =
+"Logged in as: " + user.email;
+}else{
+document.getElementById("dashboard").style.display = "none";
+document.getElementById("home").style.display = "block";
+document.getElementById("features").style.display = "grid";
+}
+});
+</script>
+
 </body>
 </html>
