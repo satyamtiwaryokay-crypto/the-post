@@ -175,7 +175,7 @@ window.showLogin = function(){
 
   try {
     await sendPasswordResetEmail(auth, email);
-    message.textContent = "Password reset link aapke email par bhej diya hai.";
+    message.textContent = "Password reset link sent to your email.";
   } catch (error) {
     message.textContent = error.message;
   }
