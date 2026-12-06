@@ -30,6 +30,7 @@ footer{text-align:center;padding:22px;color:#8791a2;background:#fff;margin-top:3
 .profile-form label{display:block;font-weight:700;margin:12px 0 6px}.profile-form input,.profile-form textarea{width:100%;padding:11px;border:1px solid #ccd0d5;border-radius:8px}.profile-form textarea{min-height:80px;resize:vertical}
 .notice{background:#fff8e1;color:#6b4e00;padding:12px;border-radius:9px;margin:10px 0;line-height:1.45}.empty{color:var(--muted);text-align:center;padding:24px 10px}.status-line{font-size:13px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:10;background:#242526;color:white;padding:12px 18px;border-radius:10px;box-shadow:0 4px 15px #0003;max-width:min(90vw,560px);display:none;text-align:center}
+.post-actions{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:10px}.post-actions button{flex:1}.comments-panel{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.comment-item{padding:8px 10px;background:var(--bg);border-radius:12px;margin:7px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.comment-author{font-weight:700;margin-bottom:3px}.comment-form{display:flex;gap:8px;margin-top:10px}.comment-form textarea{flex:1;min-width:0;border:0;border-radius:18px;background:var(--bg);padding:10px 13px;resize:vertical;min-height:42px}.comment-form button{align-self:flex-end}
 @media(max-width:1050px){.app-grid{grid-template-columns:220px minmax(0,1fr);max-width:900px}.right-column{display:none}.topbar{grid-template-columns:1fr minmax(150px,420px) 1fr}}
 @media(max-width:700px){.site-header{height:58px;padding:0 14px}.brand{font-size:22px}.hero{padding:55px 15px 35px}.features{grid-template-columns:1fr;margin-bottom:35px}.auth{margin:15px;padding:24px}.topbar{height:56px;padding:0 10px;grid-template-columns:1fr auto}.top-left{gap:8px}.top-brand{font-size:21px}.search-wrap{width:min(46vw,210px)}.search-wrap input{padding:10px 10px 10px 34px}.search-icon{left:12px;top:9px}.top-center{position:fixed;bottom:0;left:0;right:0;height:54px;background:white;box-shadow:0 -1px 4px #0002;justify-content:space-around;z-index:8}.top-tab{flex:1;min-width:0;font-size:18px}.top-right .btn{padding:9px 10px;font-size:12px}.top-right .avatar{display:none}.app-grid{display:block;margin:10px auto;padding:0 9px}.left-column{display:none}.center-column{padding-bottom:58px}.card{padding:13px}.section-title{font-size:17px}.profile-cover{height:105px}.profile-top .avatar{width:72px;height:72px}.profile-display-name{font-size:20px}.person-row .btn{padding:7px 9px}.post-card{padding:13px}}
 </style>
@@ -61,12 +62,12 @@ footer{text-align:center;padding:22px;color:#8791a2;background:#fff;margin-top:3
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, query, where, orderBy, startAt, endAt, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, orderBy, startAt, endAt, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = {
   apiKey:"AIzaSyBcLS_AQ20wU_VEtLoWo2XFMRkhzaTyQpQ",authDomain:"the-post-e7be8.firebaseapp.com",projectId:"the-post-e7be8",storageBucket:"the-post-e7be8.firebasestorage.app",messagingSenderId:"104049204042",appId:"1:104049204042:web:4885c4f72952a5b1cfbfb3",measurementId:"G-SY8Z1CW8JZ"
 };
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-let mode="signup",currentUser=null,profileData={},feedUnsubscribe=null,requestsUnsubscribe=null,searchTimer=null,toastTimer=null,friendStates=new Map(),incomingCache=[];
+let mode="signup",currentUser=null,profileData={},feedUnsubscribe=null,requestsUnsubscribe=null,searchTimer=null,toastTimer=null,friendStates=new Map(),incomingCache=[],commentUnsubs=new Map();
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 function avatarHtml(name,photoURL="",extra=""){const letter=esc((name||"P").trim().charAt(0).toUpperCase()||"P");return photoURL?'<span class="avatar '+extra+'"><img src="'+esc(photoURL)+'" alt=""></span>':'<span class="avatar '+extra+'">'+letter+'</span>'}
@@ -93,12 +94,126 @@ window.acceptRequest=async function(requestId){try{await updateDoc(doc(db,"frien
 async function refreshFriendLists(){if(!currentUser)return;try{const [incomingSnap,sentSnap,receivedSnap]=await Promise.all([getDocs(query(collection(db,"friendRequests"),where("recipientId","==",currentUser.uid))),getDocs(query(collection(db,"friendRequests"),where("senderId","==",currentUser.uid))),getDocs(query(collection(db,"friendRequests"),where("recipientId","==",currentUser.uid)))]);friendStates=new Map();const incoming=incomingSnap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.status==="pending");incomingCache=incoming;$("incomingRequests").innerHTML=incoming.length?incoming.map(r=>'<div class="request-row">'+avatarHtml(r.senderName,"","small")+'<div class="person-info"><div class="person-name">'+esc(r.senderName||"THE POST user")+'</div><div class="person-bio">Sent you a friend request</div><div class="request-actions"><button class="btn btn-primary" onclick="acceptRequest(\''+esc(r.id)+'\')">Accept</button></div></div></div>').join(""):'<div class="empty">No new friend requests.</div>';$("rightRequests").innerHTML=incoming.length?incoming.slice(0,3).map(r=>'<div class="request-row">'+avatarHtml(r.senderName,"","small")+'<div class="person-info"><div class="person-name">'+esc(r.senderName||"THE POST user")+'</div><div class="request-actions"><button class="btn btn-primary" onclick="acceptRequest(\''+esc(r.id)+'\')">Accept</button></div></div></div>').join(""):'<div class="empty">No new requests</div>';sentSnap.docs.forEach(d=>{const r=d.data();if(r.status==="pending")friendStates.set(r.recipientId,{state:"sent"});if(r.status==="accepted")friendStates.set(r.recipientId,{state:"accepted"})});receivedSnap.docs.forEach(d=>{const r=d.data();if(r.status==="pending")friendStates.set(r.senderId,{state:"received",requestId:d.id});if(r.status==="accepted")friendStates.set(r.senderId,{state:"accepted"})});await renderFriends(sentSnap.docs,receivedSnap.docs);if($("peopleView").classList.contains("active"))renderPeopleFromCurrent()}catch(error){$("incomingRequests").innerHTML='<div class="notice">Could not load requests: '+esc(error.message)+'</div>';$("friendsList").innerHTML='<div class="notice">Could not load friends: '+esc(error.message)+'</div>'}}
 async function renderFriends(sentDocs,receivedDocs){const ids=new Set();sentDocs.forEach(d=>{const r=d.data();if(r.status==="accepted")ids.add(r.recipientId)});receivedDocs.forEach(d=>{const r=d.data();if(r.status==="accepted")ids.add(r.senderId)});if(!ids.size){$("friendsList").innerHTML='<div class="empty">Your accepted friends will appear here.</div>';return}const people=await Promise.all([...ids].map(async uid=>{const snap=await getDoc(doc(db,"users",uid));return snap.exists()?{id:uid,...snap.data()}:null}));const valid=people.filter(Boolean);$("friendsList").innerHTML=valid.length?valid.map(p=>'<div class="person-row">'+avatarHtml(p.displayName,p.photoURL,"small")+'<div class="person-info"><div class="person-name">'+esc(p.displayName||"THE POST user")+'</div><div class="person-bio">'+esc(p.bio||"Your friend")+'</div></div></div>').join(""):'<div class="empty">Your accepted friends will appear here.</div>'}
 function renderPeopleFromCurrent(){const term=$("peopleSearch").value.trim();loadPeople(term)}
-function startFeed(){if(feedUnsubscribe)feedUnsubscribe();const q=query(collection(db,"posts"),orderBy("createdAt","desc"),limit(40));feedUnsubscribe=onSnapshot(q,snap=>{const posts=snap.docs.map(d=>({id:d.id,...d.data()}));$("feedList").innerHTML=posts.length?posts.map(renderPost).join(""):'<div class="card empty">No statuses yet. Be the first to share something.</div>';const mine=posts.filter(p=>p.authorId===currentUser?.uid);$("myPosts").innerHTML=mine.length?mine.slice(0,5).map(renderPost).join(""):'<div class="empty">You haven’t posted a status yet.</div>'},error=>{$("feedList").innerHTML='<div class="card notice">Could not load posts: '+esc(error.message)+'</div>'})}
-function renderPost(post){const date=post.createdAt?.toDate?post.createdAt.toDate():null;const when=date?date.toLocaleString():"Just now";return '<article class="card post-card"><div class="post-head">'+avatarHtml(post.authorName,"","small")+'<div><div class="post-author">'+esc(post.authorName||"THE POST user")+'</div><div class="post-time">'+esc(when)+'</div></div></div><div class="post-body">'+esc(post.body)+'</div><div class="post-foot">THE POST status</div></article>'}
+function startFeed(){if(feedUnsubscribe)feedUnsubscribe();const q=query(collection(db,"posts"),orderBy("createdAt","desc"),limit(40));feedUnsubscribe=onSnapshot(q,async snap=>{const posts=snap.docs.map(d=>({id:d.id,...d.data()}));$("feedList").innerHTML=posts.length?posts.map(renderPost).join(""):'<div class="card empty">No statuses yet. Be the first to share something.</div>';const mine=posts.filter(p=>p.authorId===currentUser?.uid);$("myPosts").innerHTML=mine.length?mine.slice(0,5).map(renderPost).join(""):'<div class="empty">You haven’t posted a status yet.</div>';await syncLikeButtons(posts)},error=>{$("feedList").innerHTML='<div class="card notice">Could not load posts: '+esc(error.message)+'</div>'})}
+function renderPost(post){
+  const date = post.createdAt?.toDate ? post.createdAt.toDate() : null;
+  const when = date ? date.toLocaleString() : "Just now";
+  return '<article class="card post-card"><div class="post-head">' +
+    avatarHtml(post.authorName, "", "small") +
+    '<div><div class="post-author">' + esc(post.authorName || "THE POST user") +
+    '</div><div class="post-time">' + esc(when) + '</div></div></div>' +
+    '<div class="post-body">' + esc(post.body) + '</div>' +
+    '<div class="post-actions"><button class="btn btn-light like-button" data-post-id="' + esc(post.id) +
+    '" onclick="toggleLike(&quot;' + esc(post.id) + '&quot;)">Like</button>' +
+    '<button class="btn btn-muted" onclick="toggleComments(&quot;' + esc(post.id) + '&quot;)">Comment</button></div>' +
+    '<div class="comments-panel" data-comments-panel="' + esc(post.id) + '" hidden>' +
+    '<div data-comments-list="' + esc(post.id) + '"><div class="empty">Open comments to load them.</div></div>' +
+    '<form class="comment-form" onsubmit="addComment(event, &quot;' + esc(post.id) + '&quot;)">' +
+    '<textarea maxlength="300" placeholder="Write a comment..." required></textarea>' +
+    '<button class="btn btn-primary" type="submit">Send</button></form></div></article>';
+}
+async function syncLikeButtons(posts){
+  if(!currentUser)return;
+  try{
+    const states=await Promise.all(posts.map(async post=>{
+      const like=await getDoc(doc(db,"posts",post.id,"likes",currentUser.uid));
+      return [post.id,like.exists()];
+    }));
+    for(const [postId,liked] of states){
+      document.querySelectorAll(".like-button").forEach(button=>{
+        if(button.dataset.postId===postId){
+          button.textContent=liked?"Liked":"Like";
+          button.classList.toggle("btn-primary",liked);
+          button.classList.toggle("btn-light",!liked);
+        }
+      });
+    }
+  }catch(error){showToast("Could not load likes: "+error.message)}
+}
+window.toggleLike=async function(postId){
+  if(!currentUser)return;
+  const likeRef=doc(db,"posts",postId,"likes",currentUser.uid);
+  try{
+    const existing=await getDoc(likeRef);
+    if(existing.exists()){
+      await deleteDoc(likeRef);
+      showToast("Like removed.");
+    }else{
+      await setDoc(likeRef,{userId:currentUser.uid,createdAt:serverTimestamp()});
+      showToast("You liked this status.");
+    }
+    const liked=!existing.exists();
+    document.querySelectorAll(".like-button").forEach(button=>{
+      if(button.dataset.postId===postId){
+        button.textContent=liked?"Liked":"Like";
+        button.classList.toggle("btn-primary",liked);
+        button.classList.toggle("btn-light",!liked);
+      }
+    });
+  }catch(error){showToast("Could not update like: "+error.message)}
+};
+window.toggleComments=function(postId){
+  const panels=[...document.querySelectorAll(".comments-panel")]
+    .filter(panel=>panel.dataset.commentsPanel===postId);
+  const shouldOpen=panels.some(panel=>panel.hidden);
+  panels.forEach(panel=>panel.hidden=!shouldOpen);
+  if(shouldOpen)loadComments(postId);
+};
+function loadComments(postId){
+  if(commentUnsubs.has(postId))return;
+  const commentsQuery=query(
+    collection(db,"posts",postId,"comments"),
+    orderBy("createdAt","asc"),
+    limit(30)
+  );
+  const unsubscribe=onSnapshot(commentsQuery,snapshot=>{
+    const html=snapshot.docs.length
+      ?snapshot.docs.map(docSnap=>{
+        const comment=docSnap.data();
+        return '<div class="comment-item"><div class="comment-author">'+
+          esc(comment.authorName||"THE POST user")+'</div>'+esc(comment.body)+'</div>';
+      }).join("")
+      :'<div class="empty">No comments yet. Start the conversation.</div>';
+    document.querySelectorAll("[data-comments-list]").forEach(list=>{
+      if(list.dataset.commentsList===postId)list.innerHTML=html;
+    });
+  },error=>{
+    document.querySelectorAll("[data-comments-list]").forEach(list=>{
+      if(list.dataset.commentsList===postId){
+        list.innerHTML='<div class="notice">Could not load comments: '+
+          esc(error.message)+'</div>';
+      }
+    });
+  });
+  commentUnsubs.set(postId,unsubscribe);
+}
+window.addComment=async function(event,postId){
+  event.preventDefault();
+  if(!currentUser)return;
+  const form=event.currentTarget;
+  const textarea=form.querySelector("textarea");
+  const body=textarea.value.trim();
+  if(!body)return;
+  const button=form.querySelector('button[type="submit"]');
+  button.disabled=true;
+  try{
+    await addDoc(collection(db,"posts",postId,"comments"),{
+      authorId:currentUser.uid,
+      authorName:profileData.displayName||currentUser.displayName||"THE POST user",
+      body,
+      createdAt:serverTimestamp()
+    });
+    textarea.value="";
+  }catch(error){
+    showToast("Could not add comment: "+error.message);
+  }finally{
+    button.disabled=false;
+  }
+};
 function startRequestsListener(){if(requestsUnsubscribe)requestsUnsubscribe();const q=query(collection(db,"friendRequests"),where("recipientId","==",currentUser.uid));requestsUnsubscribe=onSnapshot(q,()=>refreshFriendLists(),error=>{$("incomingRequests").innerHTML='<div class="notice">Could not load friend requests: '+esc(error.message)+'</div>'})}
 async function initializeProfile(user){const userRef=doc(db,"users",user.uid);let snap=await getDoc(userRef);if(!snap.exists()){const name=user.displayName||user.email?.split("@")[0]||"THE POST user";await setDoc(userRef,{uid:user.uid,displayName:name,displayNameLower:name.toLowerCase(),bio:"",photoURL:user.photoURL||"",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});snap=await getDoc(userRef)}profileData=snap.data()||{};if(!profileData.displayName){profileData.displayName=user.displayName||user.email?.split("@")[0]||"THE POST user";profileData.displayNameLower=profileData.displayName.toLowerCase();await setDoc(userRef,{displayName:profileData.displayName,displayNameLower:profileData.displayNameLower,updatedAt:serverTimestamp()},{merge:true})}paintProfile();$("profileName").value=profileData.displayName||"";$("profileBio").value=profileData.bio||""}
 function paintProfile(){const name=profileData.displayName||currentUser?.displayName||"My profile",photo=profileData.photoURL||currentUser?.photoURL||"";$("sideName").textContent=name;$("topAvatar").innerHTML=photo?'<img src="'+esc(photo)+'" alt="">':esc(name.charAt(0).toUpperCase());$("sideAvatar").innerHTML=photo?'<img src="'+esc(photo)+'" alt="">':esc(name.charAt(0).toUpperCase());$("composerAvatar").innerHTML=photo?'<img src="'+esc(photo)+'" alt="">':esc(name.charAt(0).toUpperCase());$("profileAvatar").innerHTML=photo?'<img src="'+esc(photo)+'" alt="">':esc(name.charAt(0).toUpperCase());$("profileDisplayName").textContent=name;$("profileEmail").textContent=currentUser?.email||""}
-onAuthStateChanged(auth,async user=>{currentUser=user;if(user){$("siteHeader").style.display="none";$("home").style.display="none";$("features").style.display="none";$("auth").style.display="none";$("siteFooter").style.display="none";$("socialApp").style.display="block";try{await initializeProfile(user);startFeed();startRequestsListener();await refreshFriendLists();switchView("feedView");loadPeople("")}catch(error){showToast("Could not load your profile: "+error.message)}}else{$("socialApp").style.display="none";$("siteHeader").style.display="flex";$("home").style.display="block";$("features").style.display="grid";$("auth").style.display="none";$("siteFooter").style.display="block";if(feedUnsubscribe)feedUnsubscribe();if(requestsUnsubscribe)requestsUnsubscribe();feedUnsubscribe=null;requestsUnsubscribe=null;currentUser=null}});
+onAuthStateChanged(auth,async user=>{currentUser=user;if(user){$("siteHeader").style.display="none";$("home").style.display="none";$("features").style.display="none";$("auth").style.display="none";$("siteFooter").style.display="none";$("socialApp").style.display="block";try{await initializeProfile(user);startFeed();startRequestsListener();await refreshFriendLists();switchView("feedView");loadPeople("")}catch(error){showToast("Could not load your profile: "+error.message)}}else{$("socialApp").style.display="none";$("siteHeader").style.display="flex";$("home").style.display="block";$("features").style.display="grid";$("auth").style.display="none";$("siteFooter").style.display="block";if(feedUnsubscribe)feedUnsubscribe();if(requestsUnsubscribe)requestsUnsubscribe();feedUnsubscribe=null;requestsUnsubscribe=null;for(const unsubscribe of commentUnsubs.values())unsubscribe();commentUnsubs.clear();currentUser=null}});
 window.logout=async()=>{try{await signOut(auth)}catch(error){showToast(error.message)}};
 </script>
 </body>
