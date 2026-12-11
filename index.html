@@ -100,13 +100,16 @@ function renderPeople(people) {
     const state = status.state;
     let action;
 
-    if (state === "accepted") {
-      action =
-        '<div class="chat-actions">' +
-        '<button class="btn btn-muted" disabled>Friends</button>' +
-        '<button class="btn btn-light" onclick="openChat(&quot;' +
-        esc(person.id) +
-        '&quot;)">Message</button></div>';
+   if (state === "accepted") {
+  action =
+    '<div class="chat-actions">' +
+    '<button class="btn btn-muted" disabled>Friends</button>' +
+    '<button class="btn btn-light" onclick="openChat(&quot;' +
+    esc(person.id) +
+    '&quot;)">Message</button>' +
+    '<button class="btn btn-light" onclick="unfriendUser(&quot;' +
+    esc(person.id) +
+    '&quot;)">Unfriend</button></div>';
     } else if (state === "sent") {
       action =
         '<button class="btn btn-light" onclick="cancelRequest(&quot;' +
@@ -139,29 +142,6 @@ function renderPeople(people) {
   }).join("");
 }
 window.sendRequest=async function(targetId){if(!currentUser||targetId===currentUser.uid)return;const requestId=currentUser.uid+"_"+targetId;try{const requestRef=doc(db,"friendRequests",requestId),existing=await getDoc(requestRef);if(existing.exists()){showToast("A request already exists.");return}const reverseRef=doc(db,"friendRequests",targetId+"_"+currentUser.uid),reverse=await getDoc(reverseRef);if(reverse.exists()&&reverse.data().status==="pending"){showToast("This person already sent you a request. Open Friends to accept it.");await refreshFriendLists();return}await setDoc(requestRef,{senderId:currentUser.uid,recipientId:targetId,senderName:profileData.displayName||currentUser.displayName||"THE POST user",status:"pending",createdAt:serverTimestamp()});showToast("Friend request sent.");await refreshFriendLists();await loadPeople($("peopleSearch").value.trim())}catch(error){showToast("Could not send request: "+error.message)}};
-window.cancelRequest = async function (targetId) {
-  if (!currentUser || !targetId) return;
-
-  const requestId = currentUser.uid + "_" + targetId;
-
-  try {
-    const requestRef = doc(db, "friendRequests", requestId);
-    const requestSnap = await getDoc(requestRef);
-
-    if (!requestSnap.exists() || requestSnap.data().status !== "pending") {
-      showToast("Pending request nahi mili.");
-      await refreshFriendLists();
-      return;
-    }
-
-    await deleteDoc(requestRef);
-    showToast("Friend request cancelled.");
-    await refreshFriendLists();
-    await loadPeople($("peopleSearch").value.trim());
-  } catch (error) {
-    showToast("Could not cancel request: " + error.message);
-  }
-};
   window.cancelRequest = async function (targetId) {
   if (!currentUser || !targetId) return;
 
@@ -183,6 +163,39 @@ window.cancelRequest = async function (targetId) {
     await loadPeople($("peopleSearch").value.trim());
   } catch (error) {
     showToast("Could not cancel request: " + error.message);
+  }
+};
+  window.unfriendUser = async function (otherUid) {
+  if (!currentUser || !otherUid) return;
+
+  try {
+    const requestIds = [
+      currentUser.uid + "_" + otherUid,
+      otherUid + "_" + currentUser.uid
+    ];
+
+    let removed = false;
+
+    for (const requestId of requestIds) {
+      const requestRef = doc(db, "friendRequests", requestId);
+      const requestSnap = await getDoc(requestRef);
+
+      if (requestSnap.exists() && requestSnap.data().status === "accepted") {
+        await deleteDoc(requestRef);
+        removed = true;
+      }
+    }
+
+    if (!removed) {
+      showToast("Friendship record not found.");
+      await refreshFriendLists();
+      return;
+    }
+
+    showToast("Friend removed.");
+    await refreshFriendLists();
+  } catch (error) {
+    showToast("Could not remove friend: " + error.message);
   }
 };
   window.acceptRequest=async function(requestId){try{await updateDoc(doc(db,"friendRequests",requestId),{status:"accepted"});showToast("Friend request accepted.");await refreshFriendLists()}catch(error){showToast("Could not accept request: "+error.message)}};
