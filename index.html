@@ -31,7 +31,7 @@ footer{text-align:center;padding:22px;color:#8791a2;background:#fff;margin-top:3
 .profile-form label{display:block;font-weight:700;margin:12px 0 6px}.profile-form input,.profile-form textarea{width:100%;padding:11px;border:1px solid #ccd0d5;border-radius:8px}.profile-form textarea{min-height:80px;resize:vertical}
 .notice{background:#fff8e1;color:#6b4e00;padding:12px;border-radius:9px;margin:10px 0;line-height:1.45}.empty{color:var(--muted);text-align:center;padding:24px 10px}.status-line{font-size:13px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:10;background:#242526;color:white;padding:12px 18px;border-radius:10px;box-shadow:0 4px 15px #0003;max-width:min(90vw,560px);display:none;text-align:center}
-.post-actions{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:10px}.post-actions button{flex:1}.comments-panel{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.comment-item{padding:8px 10px;background:var(--bg);border-radius:12px;margin:7px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.comment-author{font-weight:700;margin-bottom:3px}.comment-form{display:flex;gap:8px;margin-top:10px}.comment-form textarea{flex:1;min-width:0;border:0;border-radius:18px;background:var(--bg);padding:10px 13px;resize:vertical;min-height:42px}.comment-form button{align-self:flex-end}
+.post-actions{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:10px}.post-actions button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 6px;background:transparent;color:var(--muted);font-weight:700}.post-actions button:hover{background:var(--bg);border-radius:8px}.post-actions button.is-liked{color:var(--blue)}.post-actions svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 20px}.comments-panel{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.comment-item{padding:8px 10px;background:var(--bg);border-radius:12px;margin:7px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.comment-author{font-weight:700;margin-bottom:3px}.comment-form{display:flex;gap:8px;margin-top:10px}.comment-form textarea{flex:1;min-width:0;border:0;border-radius:18px;background:var(--bg);padding:10px 13px;resize:vertical;min-height:42px}.comment-form button{align-self:flex-end}
 @media(max-width:1050px){.app-grid{grid-template-columns:220px minmax(0,1fr);max-width:900px}.right-column{display:none}.topbar{grid-template-columns:1fr minmax(150px,420px) 1fr}}
 @media(max-width:700px){.site-header{height:58px;padding:0 14px}.brand{font-size:22px}.hero{padding:55px 15px 35px}.features{grid-template-columns:1fr;margin-bottom:35px}.auth{margin:15px;padding:24px}.topbar{height:56px;padding:0 10px;grid-template-columns:1fr auto}.top-left{gap:8px}.top-brand{font-size:21px}.search-wrap{width:min(46vw,210px)}.search-wrap input{padding:10px 10px 10px 34px}.search-icon{left:12px;top:9px}.top-center{position:fixed;bottom:0;left:0;right:0;height:54px;background:white;box-shadow:0 -1px 4px #0002;justify-content:space-around;z-index:8}.top-tab{flex:1;min-width:0;font-size:18px}.top-right .btn{padding:9px 10px;font-size:12px}.top-right .avatar{display:none}.app-grid{display:block;margin:10px auto;padding:0 9px}.left-column{display:none}.center-column{padding-bottom:58px}.card{padding:13px}.section-title{font-size:17px}.profile-cover{height:105px}.profile-top .avatar{width:72px;height:72px}.profile-display-name{font-size:20px}.person-row .btn{padding:7px 9px}.post-card{padding:13px}}
 .chat-messages {
@@ -491,14 +491,15 @@ function renderPost(post){
   const photo = post.imageData
     ? '<img class="shared-image" src="' + esc(post.imageData) + '" alt="Post photo" loading="lazy">'
     : "";
-  return '<article class="card post-card"><div class="post-head">' +
+  return '<article class="card post-card" id="post-' + esc(post.id) + '"><div class="post-head">' +
     avatarHtml(post.authorName, "", "small") +
     '<div><div class="post-author">' + esc(post.authorName || "THE POST user") +
     '</div><div class="post-time">' + esc(when) + '</div></div></div>' +
     (post.body ? '<div class="post-body">' + esc(post.body) + '</div>' : '') + photo +
-    '<div class="post-actions"><button class="btn btn-light like-button" data-post-id="' + esc(post.id) +
-    '" onclick="toggleLike(&quot;' + esc(post.id) + '&quot;)">Like</button>' +
-    '<button class="btn btn-muted" onclick="toggleComments(&quot;' + esc(post.id) + '&quot;)">Comment</button></div>' +
+    '<div class="post-actions"><button type="button" class="like-button" data-post-id="' + esc(post.id) +
+    '" aria-label="Like" aria-pressed="false" title="Like" onclick="toggleLike(&quot;' + esc(post.id) + '&quot;)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8c2 0 3 2 2 4l-1 4h6a2 2 0 0 1 2 2l-1 7a2 2 0 0 1-2 2H7"/></svg><span>Like</span></button>' +
+    '<button type="button" aria-label="Comment" title="Comment" onclick="toggleComments(&quot;' + esc(post.id) + '&quot;)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg><span>Comment</span></button>' +
+    '<button type="button" aria-label="Share" title="Share" onclick="sharePost(&quot;' + esc(post.id) + '&quot;)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4"/></svg><span>Share</span></button></div>' +
     '<div class="comments-panel" data-comments-panel="' + esc(post.id) + '" hidden>' +
     '<div data-comments-list="' + esc(post.id) + '"><div class="empty">Open comments to load them.</div></div>' +
     '<form class="comment-form" onsubmit="addComment(event, &quot;' + esc(post.id) + '&quot;)">' +
@@ -515,9 +516,9 @@ async function syncLikeButtons(posts){
     for(const [postId,liked] of states){
       document.querySelectorAll(".like-button").forEach(button=>{
         if(button.dataset.postId===postId){
-          button.textContent=liked?"Liked":"Like";
-          button.classList.toggle("btn-primary",liked);
-          button.classList.toggle("btn-light",!liked);
+          button.classList.toggle("is-liked",liked);
+          button.setAttribute("aria-pressed",String(liked));
+          button.title=liked?"Unlike":"Like";
         }
       });
     }
@@ -538,12 +539,24 @@ window.toggleLike=async function(postId){
     const liked=!existing.exists();
     document.querySelectorAll(".like-button").forEach(button=>{
       if(button.dataset.postId===postId){
-        button.textContent=liked?"Liked":"Like";
-        button.classList.toggle("btn-primary",liked);
-        button.classList.toggle("btn-light",!liked);
+        button.classList.toggle("is-liked",liked);
+        button.setAttribute("aria-pressed",String(liked));
+        button.title=liked?"Unlike":"Like";
       }
     });
   }catch(error){showToast("Could not update like: "+error.message)}
+};
+window.sharePost=async function(postId){
+  const shareUrl=new URL(location.pathname,location.origin);
+  shareUrl.hash="post-"+postId;
+  try{
+    if(navigator.share){await navigator.share({title:"THE POST",text:"Check out this post on THE POST",url:shareUrl.href});return}
+    await navigator.clipboard.writeText(shareUrl.href);
+    showToast("Post link copied. You can share it with friends.");
+  }catch(error){
+    if(error.name==="AbortError")return;
+    window.prompt("Copy this post link to share:",shareUrl.href);
+  }
 };
 window.toggleComments=function(postId){
   const panels=[...document.querySelectorAll(".comments-panel")]
@@ -611,3 +624,4 @@ window.logout=async()=>{try{await signOut(auth)}catch(error){showToast(error.mes
 </script>
 </body>
 </html>
+
