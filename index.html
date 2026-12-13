@@ -65,7 +65,6 @@ footer{text-align:center;padding:22px;color:#8791a2;background:#fff;margin-top:3
 
 .chat-form {
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
   align-items: flex-end;
 }
@@ -136,26 +135,46 @@ footer{text-align:center;padding:22px;color:#8791a2;background:#fff;margin-top:3
 <script type="module">import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, orderBy, startAt, endAt, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 const firebaseConfig = {
   apiKey:"AIzaSyBcLS_AQ20wU_VEtLoWo2XFMRkhzaTyQpQ",authDomain:"the-post-e7be8.firebaseapp.com",projectId:"the-post-e7be8",storageBucket:"the-post-e7be8.firebasestorage.app",messagingSenderId:"104049204042",appId:"1:104049204042:web:4885c4f72952a5b1cfbfb3",measurementId:"G-SY8Z1CW8JZ"
 };
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app);
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 let mode="signup",currentUser=null,profileData={},feedUnsubscribe=null,requestsUnsubscribe=null,searchTimer=null,toastTimer=null,friendStates=new Map(),incomingCache=[],commentUnsubs=new Map();
 let activeChatId = null;
 let activeChatUser = null;
 let chatUnsubscribe = null;
   const $=id=>document.getElementById(id);
 const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-async function uploadPhoto(file, folder) {
-  if (!file) return null;
-  if (!file.type.startsWith("image/")) throw new Error("Please choose an image file.");
-  if (file.size >= 5 * 1024 * 1024) throw new Error("Image must be smaller than 5 MB.");
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "photo";
-  const path = folder + "/" + Date.now() + "_" + safeName;
-  const fileRef = storageRef(storage, path);
-  const uploaded = await uploadBytes(fileRef, file, { contentType: file.type });
-  return { url: await getDownloadURL(uploaded.ref), path };
+async function compressPhoto(file) {
+  if (!file || !file.type.startsWith("image/")) {
+    throw new Error("Please choose an image file.");
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    throw new Error("Choose a photo smaller than 10 MB.");
+  }
+
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("This browser cannot compress the photo.");
+
+  let scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+  for (let attempt = 0; attempt < 12; attempt++) {
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const quality = Math.max(0.35, 0.82 - attempt * 0.05);
+    const data = canvas.toDataURL("image/jpeg", quality);
+    if (data.length <= 500000) {
+      bitmap.close?.();
+      return data;
+    }
+    scale *= 0.82;
+  }
+
+  bitmap.close?.();
+  throw new Error("Photo is too large after compression. Choose a smaller photo.");
 }
 $("postImageInput").addEventListener("change", () => {
   const file = $("postImageInput").files[0];
@@ -175,7 +194,6 @@ $("authForm").addEventListener("submit",async event=>{event.preventDefault();con
 $("postForm").addEventListener("submit", async event => {
   event.preventDefault();
   if (!currentUser) return;
-
   const body = $("postText").value.trim();
   const file = $("postImageInput").files[0];
   if (!body && !file) {
@@ -192,11 +210,7 @@ $("postForm").addEventListener("submit", async event => {
       body,
       createdAt: serverTimestamp()
     };
-    if (file) {
-      const photo = await uploadPhoto(file, "post-photos/" + currentUser.uid);
-      post.imageURL = photo.url;
-      post.imagePath = photo.path;
-    }
+    if (file) post.imageData = await compressPhoto(file);
     await addDoc(collection(db, "posts"), post);
     $("postText").value = "";
     $("postImageInput").value = "";
@@ -394,8 +408,8 @@ function listenToChatMessages(chatId) {
         const date = message.createdAt?.toDate
           ? message.createdAt.toDate().toLocaleTimeString()
           : "";
-        const photo = message.imageURL
-          ? '<img class="shared-image message-image" src="' + esc(message.imageURL) + '" alt="Shared photo" loading="lazy">'
+        const photo = message.imageData
+          ? '<img class="shared-image message-image" src="' + esc(message.imageData) + '" alt="Shared photo" loading="lazy">'
           : "";
         const text = message.body
           ? '<div class="message-body">' + esc(message.body) + '</div>'
@@ -444,15 +458,7 @@ $("chatForm").addEventListener("submit", async event => {
       body,
       createdAt: serverTimestamp()
     };
-    if (file) {
-      const photo = await uploadPhoto(
-        file,
-        "message-photos/" + activeChatId + "/" + currentUser.uid
-      );
-      message.imageURL = photo.url;
-      message.imagePath = photo.path;
-    }
-
+    if (file) message.imageData = await compressPhoto(file);
     await addDoc(collection(db, "chats", activeChatId, "messages"), message);
 
     await updateDoc(doc(db, "chats", activeChatId), {
@@ -478,8 +484,8 @@ function startFeed(){if(feedUnsubscribe)feedUnsubscribe();const q=query(collecti
 function renderPost(post){
   const date = post.createdAt?.toDate ? post.createdAt.toDate() : null;
   const when = date ? date.toLocaleString() : "Just now";
-  const photo = post.imageURL
-    ? '<img class="shared-image" src="' + esc(post.imageURL) + '" alt="Post photo" loading="lazy">'
+  const photo = post.imageData
+    ? '<img class="shared-image" src="' + esc(post.imageData) + '" alt="Post photo" loading="lazy">'
     : "";
   return '<article class="card post-card"><div class="post-head">' +
     avatarHtml(post.authorName, "", "small") +
