@@ -100,16 +100,16 @@ function renderPeople(people) {
     const state = status.state;
     let action;
 
-   if (state === "accepted") {
-  action =
-    '<div class="chat-actions">' +
-    '<button class="btn btn-muted" disabled>Friends</button>' +
-    '<button class="btn btn-light" onclick="openChat(&quot;' +
-    esc(person.id) +
-    '&quot;)">Message</button>' +
-    '<button class="btn btn-light" onclick="unfriendUser(&quot;' +
-    esc(person.id) +
-    '&quot;)">Unfriend</button></div>';
+    if (state === "accepted") {
+      action =
+        '<div class="chat-actions">' +
+        '<button class="btn btn-light" onclick="unfriendUser(&quot;' +
+        esc(person.id) +
+        '&quot;)">Unfriend</button>' +
+        '<button class="btn btn-light" onclick="openChat(&quot;' +
+        esc(person.id) +
+        '&quot;)">Message</button>' +
+        '</div>';
     } else if (state === "sent") {
       action =
         '<button class="btn btn-light" onclick="cancelRequest(&quot;' +
@@ -135,9 +135,9 @@ function renderPeople(people) {
       esc(person.displayName || "THE POST user") +
       '</div><div class="person-bio">' +
       esc(person.bio || "On THE POST") +
-      "</div></div>" +
+      '</div></div>' +
       action +
-      "</div>"
+      '</div>'
     );
   }).join("");
 }
