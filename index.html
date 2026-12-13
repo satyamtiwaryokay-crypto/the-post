@@ -23,7 +23,7 @@ footer{text-align:center;padding:22px;color:#8791a2;background:#fff;margin-top:3
 .side{position:sticky;top:78px}.side-card,.card{background:#fff;border-radius:12px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}.profile-short{display:flex;align-items:center;gap:10px;font-weight:700;padding:8px 5px 14px;border-bottom:1px solid var(--line);margin-bottom:7px}
 .nav-item{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;color:var(--text);padding:12px 9px;border-radius:8px;font-weight:700}.nav-item:hover,.nav-item.active{background:#e7f3ff;color:var(--blue)}.nav-icon{width:25px;text-align:center;font-size:20px}
 .section-title{font-size:18px;margin:2px 0 14px}.section-sub{font-size:13px;color:var(--muted);margin:-8px 0 14px}
-.view{display:none}.view.active{display:block}.composer{display:flex;gap:10px;align-items:flex-start}.composer textarea{width:100%;min-height:76px;resize:vertical;border:0;background:var(--bg);border-radius:22px;padding:14px;outline:0}.composer-bottom{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:flex;justify-content:flex-end}.feed-list{margin-top:14px}.post-card{padding:16px}.post-head{display:flex;align-items:center;gap:10px}.post-author{font-weight:700}.post-time{font-size:12px;color:var(--muted);margin-top:4px}.post-body{line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin:15px 0 12px}.post-foot{border-top:1px solid var(--line);padding-top:10px;color:var(--muted);font-size:13px}
+.view{display:none}.view.active{display:block}.composer{display:flex;gap:10px;align-items:flex-start}.composer-inputs{flex:1;min-width:0}.composer textarea{width:100%;min-height:76px;resize:vertical;border:0;background:var(--bg);border-radius:22px;padding:14px;outline:0}.photo-picker{display:inline-flex;align-items:center;gap:7px;margin-top:9px;padding:8px 11px;background:#e7f3ff;color:var(--blue);border-radius:8px;font-weight:700;cursor:pointer}.photo-picker input{max-width:200px;font-size:12px}.photo-name{display:inline-block;margin-left:8px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}.shared-image{display:block;width:100%;max-height:560px;object-fit:contain;background:var(--bg);border-radius:10px;margin:10px 0}.composer-bottom{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:flex;justify-content:flex-end}.feed-list{margin-top:14px}.post-card{padding:16px}.post-head{display:flex;align-items:center;gap:10px}.post-author{font-weight:700}.post-time{font-size:12px;color:var(--muted);margin-top:4px}.post-body{line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin:15px 0 12px}.post-foot{border-top:1px solid var(--line);padding-top:10px;color:var(--muted);font-size:13px}
 .person-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.person-row:last-child{border:0}.person-info{min-width:0;flex:1}.person-name{font-weight:700;overflow-wrap:anywhere}.person-bio{font-size:13px;color:var(--muted);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.person-row .btn{padding:8px 11px;font-size:13px;white-space:nowrap}
 .request-row{display:flex;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.request-actions{display:flex;gap:5px;margin-top:7px}.request-actions .btn{padding:7px 10px;font-size:12px}
 .profile-cover{height:145px;background:linear-gradient(120deg,#c8ddff,#e8f2ff);border-radius:12px 12px 0 0}.profile-main{padding:0 18px 18px}.profile-top{display:flex;align-items:end;gap:14px;margin-top:-35px}.profile-top .avatar{width:88px;height:88px;border:4px solid #fff;font-size:28px}.profile-display-name{font-size:23px;font-weight:800;margin-top:12px}.profile-email{color:var(--muted);font-size:14px;margin-top:5px}
@@ -65,6 +65,7 @@ footer{text-align:center;padding:22px;color:#8791a2;background:#fff;margin-top:3
 
 .chat-form {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: flex-end;
 }
@@ -96,7 +97,7 @@ footer{text-align:center;padding:22px;color:#8791a2;background:#fff;margin-top:3
 <div class="app-grid">
   <aside class="side left-column"><div class="side-card"><div class="profile-short"><span class="avatar small" id="sideAvatar">P</span><span id="sideName">My profile</span></div><button class="nav-item active" data-view="feedView"><span class="nav-icon">⌂</span>Home feed</button><button class="nav-item" data-view="peopleView"><span class="nav-icon">⌕</span>Find people</button><button class="nav-item" data-view="friendsView"><span class="nav-icon">♧</span>Friends</button><button class="nav-item" data-view="profileView"><span class="nav-icon">☺</span>My profile</button></div></aside>
   <main class="center-column">
-    <section class="view active" id="feedView"><div class="card"><h2 class="section-title">What’s on your mind?</h2><form id="postForm"><div class="composer"><span class="avatar" id="composerAvatar">P</span><textarea id="postText" maxlength="500" placeholder="Share a status with your community..." required></textarea></div><div class="composer-bottom"><button class="btn btn-primary" id="postButton" type="submit">Post</button></div></form></div><div class="feed-list" id="feedList"><div class="card empty">Loading posts…</div></div></section>
+    <section class="view active" id="feedView"><div class="card"><h2 class="section-title">What’s on your mind?</h2><form id="postForm"><div class="composer"><span class="avatar" id="composerAvatar">P</span><div class="composer-inputs"><textarea id="postText" maxlength="500" placeholder="Share a status with your community..."></textarea><label class="photo-picker">📷 Add photo<input id="postImageInput" type="file" accept="image/*"></label><span class="photo-name" id="postImageName"></span></div></div><div class="composer-bottom"><button class="btn btn-primary" id="postButton" type="submit">Post</button></div></form></div><div class="feed-list" id="feedList"><div class="card empty">Loading posts…</div></div></section>
     <section class="view" id="peopleView"><div class="card"><h2 class="section-title">Find people</h2><p class="section-sub">Search by name and send a friend request.</p><div class="search-wrap"><span class="search-icon">⌕</span><input id="peopleSearch" type="search" placeholder="Type a name"></div><div id="peopleResults"><div class="empty">Loading people…</div></div></div></section>
     <section class="view" id="friendsView"><div class="card"><h2 class="section-title">Friend requests</h2><div id="incomingRequests"><div class="empty">Loading requests…</div></div></div><div class="card"><h2 class="section-title">Your friends</h2><div id="friendsList"><div class="empty">Loading friends…</div></div></div></section>
     <section class="view" id="profileView"><div class="card" style="padding:0;overflow:hidden"><div class="profile-cover"></div><div class="profile-main"><div class="profile-top"><span class="avatar" id="profileAvatar">P</span><div><div class="profile-display-name" id="profileDisplayName">My profile</div><div class="profile-email" id="profileEmail"></div></div></div><form id="profileForm" class="profile-form"><label for="profileName">Name</label><input id="profileName" maxlength="60" required><label for="profileBio">Bio</label><textarea id="profileBio" maxlength="180" placeholder="Write a little about yourself"></textarea><div style="margin-top:14px"><button class="btn btn-primary" id="saveProfileButton" type="submit">Save profile</button></div><div id="profileMessage" class="status-line" style="margin-top:10px"></div></form></div></div><div class="card"><h2 class="section-title">Your latest status</h2><div id="myPosts"><div class="empty">Your statuses will appear in Home.</div></div></div></section>
@@ -109,11 +110,12 @@ footer{text-align:center;padding:22px;color:#8791a2;background:#fff;margin-top:3
     </div>
 
     <form class="chat-form" id="chatForm">
+      <label class="photo-picker">📷 Photo<input id="messageImageInput" type="file" accept="image/*" disabled></label>
+      <span class="photo-name" id="messageImageName"></span>
       <textarea
         id="chatText"
         maxlength="1000"
         placeholder="Write a message..."
-        required
         disabled
       ></textarea>
       <button
@@ -134,16 +136,35 @@ footer{text-align:center;padding:22px;color:#8791a2;background:#fff;margin-top:3
 <script type="module">import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, orderBy, startAt, endAt, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 const firebaseConfig = {
   apiKey:"AIzaSyBcLS_AQ20wU_VEtLoWo2XFMRkhzaTyQpQ",authDomain:"the-post-e7be8.firebaseapp.com",projectId:"the-post-e7be8",storageBucket:"the-post-e7be8.firebasestorage.app",messagingSenderId:"104049204042",appId:"1:104049204042:web:4885c4f72952a5b1cfbfb3",measurementId:"G-SY8Z1CW8JZ"
 };
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),storage=getStorage(app);
 let mode="signup",currentUser=null,profileData={},feedUnsubscribe=null,requestsUnsubscribe=null,searchTimer=null,toastTimer=null,friendStates=new Map(),incomingCache=[],commentUnsubs=new Map();
 let activeChatId = null;
 let activeChatUser = null;
 let chatUnsubscribe = null;
   const $=id=>document.getElementById(id);
 const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+async function uploadPhoto(file, folder) {
+  if (!file) return null;
+  if (!file.type.startsWith("image/")) throw new Error("Please choose an image file.");
+  if (file.size >= 5 * 1024 * 1024) throw new Error("Image must be smaller than 5 MB.");
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "photo";
+  const path = folder + "/" + Date.now() + "_" + safeName;
+  const fileRef = storageRef(storage, path);
+  const uploaded = await uploadBytes(fileRef, file, { contentType: file.type });
+  return { url: await getDownloadURL(uploaded.ref), path };
+}
+$("postImageInput").addEventListener("change", () => {
+  const file = $("postImageInput").files[0];
+  $("postImageName").textContent = file ? file.name : "";
+});
+$("messageImageInput").addEventListener("change", () => {
+  const file = $("messageImageInput").files[0];
+  $("messageImageName").textContent = file ? file.name : "";
+});
 function avatarHtml(name,photoURL="",extra=""){const letter=esc((name||"P").trim().charAt(0).toUpperCase()||"P");return photoURL?'<span class="avatar '+extra+'"><img src="'+esc(photoURL)+'" alt=""></span>':'<span class="avatar '+extra+'">'+letter+'</span>'}
 function showToast(text){$("toast").textContent=text;$("toast").style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",3500)}
 function showAuthMessage(text,isError=true){$("message").textContent=text;$("message").style.color=isError?"#b42318":"#16803c"}
@@ -151,7 +172,42 @@ window.showSignup=function(){mode="signup";$("siteHeader").style.display="flex";
 window.showLogin=function(){mode="login";$("siteHeader").style.display="flex";$("auth").style.display="block";$("home").style.display="none";$("features").style.display="none";$("socialApp").style.display="none";$("name").style.display="none";$("name").required=false;$("forgotRow").style.display="block";$("formTitle").textContent="Welcome Back";$("submitBtn").textContent="Log In";$("switchText").innerHTML='New here? <a onclick="showSignup()">Create Account</a>';showAuthMessage("")};
 window.forgotPassword=async function(event){event.preventDefault();const email=$("email").value.trim();if(!email){showAuthMessage("Enter your email address first.");$("email").focus();return}try{await sendPasswordResetEmail(auth,email);showAuthMessage("Password reset link sent to your email.",false)}catch(error){showAuthMessage(error.message)}};
 $("authForm").addEventListener("submit",async event=>{event.preventDefault();const button=$("submitBtn");button.disabled=true;showAuthMessage("Please wait…",false);try{const email=$("email").value.trim(),password=$("password").value,name=$("name").value.trim();if(mode==="signup"){const result=await createUserWithEmailAndPassword(auth,email,password);await updateProfile(result.user,{displayName:name});await setDoc(doc(db,"users",result.user.uid),{uid:result.user.uid,displayName:name,displayNameLower:name.toLowerCase(),bio:"",photoURL:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});showAuthMessage("Account created. Opening your feed…",false)}else{await signInWithEmailAndPassword(auth,email,password)}}catch(error){showAuthMessage(error.message)}finally{button.disabled=false}});
-$("postForm").addEventListener("submit",async event=>{event.preventDefault();if(!currentUser)return;const body=$("postText").value.trim();if(!body)return;const button=$("postButton");button.disabled=true;try{await addDoc(collection(db,"posts"),{authorId:currentUser.uid,authorName:profileData.displayName||currentUser.displayName||"THE POST user",body,createdAt:serverTimestamp()});$("postText").value="";showToast("Your status was posted.")}catch(error){showToast("Could not post: "+error.message)}finally{button.disabled=false}});
+$("postForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!currentUser) return;
+
+  const body = $("postText").value.trim();
+  const file = $("postImageInput").files[0];
+  if (!body && !file) {
+    showToast("Write something or choose a photo first.");
+    return;
+  }
+
+  const button = $("postButton");
+  button.disabled = true;
+  try {
+    const post = {
+      authorId: currentUser.uid,
+      authorName: profileData.displayName || currentUser.displayName || "THE POST user",
+      body,
+      createdAt: serverTimestamp()
+    };
+    if (file) {
+      const photo = await uploadPhoto(file, "post-photos/" + currentUser.uid);
+      post.imageURL = photo.url;
+      post.imagePath = photo.path;
+    }
+    await addDoc(collection(db, "posts"), post);
+    $("postText").value = "";
+    $("postImageInput").value = "";
+    $("postImageName").textContent = "";
+    showToast("Your post was shared.");
+  } catch (error) {
+    showToast("Could not post: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
 $("profileForm").addEventListener("submit",async event=>{event.preventDefault();if(!currentUser)return;const name=$("profileName").value.trim(),bio=$("profileBio").value.trim(),button=$("saveProfileButton");if(!name){$("profileMessage").textContent="Please enter your name.";return}button.disabled=true;$("profileMessage").textContent="Saving…";try{await updateProfile(currentUser,{displayName:name});await setDoc(doc(db,"users",currentUser.uid),{uid:currentUser.uid,displayName:name,displayNameLower:name.toLowerCase(),bio,photoURL:profileData.photoURL||"",updatedAt:serverTimestamp()},{merge:true});profileData={...profileData,displayName:name,displayNameLower:name.toLowerCase(),bio};paintProfile();$("profileMessage").textContent="Profile saved."}catch(error){$("profileMessage").textContent=error.message}finally{button.disabled=false}});
 document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>switchView(button.dataset.view)));
 function switchView(viewId){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===viewId));document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===viewId));if(viewId==="peopleView")loadPeople($("peopleSearch").value.trim());if(viewId==="friendsView")refreshFriendLists();if(viewId==="profileView")paintProfile();window.scrollTo({top:0,behavior:"smooth"})}
@@ -293,6 +349,7 @@ window.sendRequest=async function(targetId){if(!currentUser||targetId===currentU
       '<div class="empty">Loading conversation...</div>';
     $("chatText").disabled = false;
     $("sendMessageButton").disabled = false;
+    $("messageImageInput").disabled = false;
 
     const chatRef = doc(db, "chats", activeChatId);
     const chatSnap = await getDoc(chatRef);
@@ -337,10 +394,16 @@ function listenToChatMessages(chatId) {
         const date = message.createdAt?.toDate
           ? message.createdAt.toDate().toLocaleTimeString()
           : "";
+        const photo = message.imageURL
+          ? '<img class="shared-image message-image" src="' + esc(message.imageURL) + '" alt="Shared photo" loading="lazy">'
+          : "";
+        const text = message.body
+          ? '<div class="message-body">' + esc(message.body) + '</div>'
+          : "";
 
         return (
           '<div class="chat-bubble ' + (mine ? "mine" : "") + '">' +
-          esc(message.body) +
+          text + photo +
           '<div class="chat-time">' +
           (mine ? "You" : esc(message.senderName || "Friend")) +
           (date ? " · " + esc(date) : "") +
@@ -365,29 +428,42 @@ $("chatForm").addEventListener("submit", async event => {
   if (!currentUser || !activeChatId || !activeChatUser) return;
 
   const body = $("chatText").value.trim();
-  if (!body) return;
+  const file = $("messageImageInput").files[0];
+  if (!body && !file) {
+    showToast("Write a message or choose a photo first.");
+    return;
+  }
 
   const button = $("sendMessageButton");
   button.disabled = true;
 
   try {
-    await addDoc(
-      collection(db, "chats", activeChatId, "messages"),
-      {
-        senderId: currentUser.uid,
-        senderName: profileData.displayName || "THE POST user",
-        body,
-        createdAt: serverTimestamp()
-      }
-    );
+    const message = {
+      senderId: currentUser.uid,
+      senderName: profileData.displayName || "THE POST user",
+      body,
+      createdAt: serverTimestamp()
+    };
+    if (file) {
+      const photo = await uploadPhoto(
+        file,
+        "message-photos/" + activeChatId + "/" + currentUser.uid
+      );
+      message.imageURL = photo.url;
+      message.imagePath = photo.path;
+    }
+
+    await addDoc(collection(db, "chats", activeChatId, "messages"), message);
 
     await updateDoc(doc(db, "chats", activeChatId), {
-      lastMessage: body,
+      lastMessage: body || "📷 Photo",
       lastSenderId: currentUser.uid,
       updatedAt: serverTimestamp()
     });
 
     $("chatText").value = "";
+    $("messageImageInput").value = "";
+    $("messageImageName").textContent = "";
   } catch (error) {
     showToast("Could not send message: " + error.message);
   } finally {
@@ -402,11 +478,14 @@ function startFeed(){if(feedUnsubscribe)feedUnsubscribe();const q=query(collecti
 function renderPost(post){
   const date = post.createdAt?.toDate ? post.createdAt.toDate() : null;
   const when = date ? date.toLocaleString() : "Just now";
+  const photo = post.imageURL
+    ? '<img class="shared-image" src="' + esc(post.imageURL) + '" alt="Post photo" loading="lazy">'
+    : "";
   return '<article class="card post-card"><div class="post-head">' +
     avatarHtml(post.authorName, "", "small") +
     '<div><div class="post-author">' + esc(post.authorName || "THE POST user") +
     '</div><div class="post-time">' + esc(when) + '</div></div></div>' +
-    '<div class="post-body">' + esc(post.body) + '</div>' +
+    (post.body ? '<div class="post-body">' + esc(post.body) + '</div>' : '') + photo +
     '<div class="post-actions"><button class="btn btn-light like-button" data-post-id="' + esc(post.id) +
     '" onclick="toggleLike(&quot;' + esc(post.id) + '&quot;)">Like</button>' +
     '<button class="btn btn-muted" onclick="toggleComments(&quot;' + esc(post.id) + '&quot;)">Comment</button></div>' +
