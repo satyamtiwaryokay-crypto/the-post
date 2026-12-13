@@ -33,6 +33,53 @@ footer{text-align:center;padding:22px;color:#8791a2;background:#fff;margin-top:3
 .post-actions{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:10px}.post-actions button{flex:1}.comments-panel{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.comment-item{padding:8px 10px;background:var(--bg);border-radius:12px;margin:7px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.comment-author{font-weight:700;margin-bottom:3px}.comment-form{display:flex;gap:8px;margin-top:10px}.comment-form textarea{flex:1;min-width:0;border:0;border-radius:18px;background:var(--bg);padding:10px 13px;resize:vertical;min-height:42px}.comment-form button{align-self:flex-end}
 @media(max-width:1050px){.app-grid{grid-template-columns:220px minmax(0,1fr);max-width:900px}.right-column{display:none}.topbar{grid-template-columns:1fr minmax(150px,420px) 1fr}}
 @media(max-width:700px){.site-header{height:58px;padding:0 14px}.brand{font-size:22px}.hero{padding:55px 15px 35px}.features{grid-template-columns:1fr;margin-bottom:35px}.auth{margin:15px;padding:24px}.topbar{height:56px;padding:0 10px;grid-template-columns:1fr auto}.top-left{gap:8px}.top-brand{font-size:21px}.search-wrap{width:min(46vw,210px)}.search-wrap input{padding:10px 10px 10px 34px}.search-icon{left:12px;top:9px}.top-center{position:fixed;bottom:0;left:0;right:0;height:54px;background:white;box-shadow:0 -1px 4px #0002;justify-content:space-around;z-index:8}.top-tab{flex:1;min-width:0;font-size:18px}.top-right .btn{padding:9px 10px;font-size:12px}.top-right .avatar{display:none}.app-grid{display:block;margin:10px auto;padding:0 9px}.left-column{display:none}.center-column{padding-bottom:58px}.card{padding:13px}.section-title{font-size:17px}.profile-cover{height:105px}.profile-top .avatar{width:72px;height:72px}.profile-display-name{font-size:20px}.person-row .btn{padding:7px 9px}.post-card{padding:13px}}
+.chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 240px;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding: 12px 0;
+}
+
+.chat-bubble {
+  max-width: 80%;
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: #f0f2f5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-bubble.mine {
+  align-self: flex-end;
+  background: #e7f3ff;
+}
+
+.chat-time {
+  margin-top: 4px;
+  color: #65676b;
+  font-size: 11px;
+}
+
+.chat-form {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.chat-form textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 120px;
+  resize: vertical;
+  border: 0;
+  border-radius: 14px;
+  background: #f0f2f5;
+  padding: 12px;
+}
 </style>
 </head>
 <body>
@@ -53,6 +100,31 @@ footer{text-align:center;padding:22px;color:#8791a2;background:#fff;margin-top:3
     <section class="view" id="peopleView"><div class="card"><h2 class="section-title">Find people</h2><p class="section-sub">Search by name and send a friend request.</p><div class="search-wrap"><span class="search-icon">⌕</span><input id="peopleSearch" type="search" placeholder="Type a name"></div><div id="peopleResults"><div class="empty">Loading people…</div></div></div></section>
     <section class="view" id="friendsView"><div class="card"><h2 class="section-title">Friend requests</h2><div id="incomingRequests"><div class="empty">Loading requests…</div></div></div><div class="card"><h2 class="section-title">Your friends</h2><div id="friendsList"><div class="empty">Loading friends…</div></div></div></section>
     <section class="view" id="profileView"><div class="card" style="padding:0;overflow:hidden"><div class="profile-cover"></div><div class="profile-main"><div class="profile-top"><span class="avatar" id="profileAvatar">P</span><div><div class="profile-display-name" id="profileDisplayName">My profile</div><div class="profile-email" id="profileEmail"></div></div></div><form id="profileForm" class="profile-form"><label for="profileName">Name</label><input id="profileName" maxlength="60" required><label for="profileBio">Bio</label><textarea id="profileBio" maxlength="180" placeholder="Write a little about yourself"></textarea><div style="margin-top:14px"><button class="btn btn-primary" id="saveProfileButton" type="submit">Save profile</button></div><div id="profileMessage" class="status-line" style="margin-top:10px"></div></form></div></div><div class="card"><h2 class="section-title">Your latest status</h2><div id="myPosts"><div class="empty">Your statuses will appear in Home.</div></div></div></section>
+<section class="view" id="chatsView">
+  <div class="card">
+    <h2 class="section-title" id="chatHeading">Choose a friend to message</h2>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="empty">Your conversation will appear here.</div>
+    </div>
+
+    <form class="chat-form" id="chatForm">
+      <textarea
+        id="chatText"
+        maxlength="1000"
+        placeholder="Write a message..."
+        required
+        disabled
+      ></textarea>
+      <button
+        class="btn btn-primary"
+        id="sendMessageButton"
+        type="submit"
+        disabled
+      >Send</button>
+    </form>
+  </div>
+</section>
   </main>
   <aside class="side right-column"><div class="side-card"><h2 class="section-title">Friend requests</h2><div id="rightRequests"><div class="empty">No new requests</div></div><button class="nav-item" data-view="friendsView" style="color:#1877f2">See all requests and friends →</button></div><div class="side-card"><div class="status-line">THE POST · Connect with your community.</div></div></aside>
 </div>
@@ -68,7 +140,10 @@ const firebaseConfig = {
 };
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 let mode="signup",currentUser=null,profileData={},feedUnsubscribe=null,requestsUnsubscribe=null,searchTimer=null,toastTimer=null,friendStates=new Map(),incomingCache=[],commentUnsubs=new Map();
-const $=id=>document.getElementById(id);
+let activeChatId = null;
+let activeChatUser = null;
+let chatUnsubscribe = null;
+  const $=id=>document.getElementById(id);
 const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 function avatarHtml(name,photoURL="",extra=""){const letter=esc((name||"P").trim().charAt(0).toUpperCase()||"P");return photoURL?'<span class="avatar '+extra+'"><img src="'+esc(photoURL)+'" alt=""></span>':'<span class="avatar '+extra+'">'+letter+'</span>'}
 function showToast(text){$("toast").textContent=text;$("toast").style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",3500)}
@@ -198,6 +273,128 @@ window.sendRequest=async function(targetId){if(!currentUser||targetId===currentU
     showToast("Could not remove friend: " + error.message);
   }
 };
+  window.openChat = async function (otherUid) {
+  if (!currentUser || !otherUid || otherUid === currentUser.uid) return;
+
+  try {
+    const userSnap = await getDoc(doc(db, "users", otherUid));
+
+    if (!userSnap.exists()) {
+      showToast("This profile could not be found.");
+      return;
+    }
+
+    activeChatUser = { id: otherUid, ...userSnap.data() };
+    activeChatId = [currentUser.uid, otherUid].sort().join("__");
+
+    switchView("chatsView");
+    $("chatHeading").textContent =
+      "Chat with " + (activeChatUser.displayName || "THE POST user");
+    $("chatMessages").innerHTML =
+      '<div class="empty">Loading conversation...</div>';
+    $("chatText").disabled = false;
+    $("sendMessageButton").disabled = false;
+
+    const chatRef = doc(db, "chats", activeChatId);
+    const chatSnap = await getDoc(chatRef);
+
+    if (!chatSnap.exists()) {
+      await setDoc(chatRef, {
+        participants: [currentUser.uid, otherUid],
+        lastMessage: "",
+        lastSenderId: currentUser.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+    }
+
+    listenToChatMessages(activeChatId);
+  } catch (error) {
+    showToast("Could not open chat: " + error.message);
+  }
+};
+
+function listenToChatMessages(chatId) {
+  if (chatUnsubscribe) chatUnsubscribe();
+
+  const messagesQuery = query(
+    collection(db, "chats", chatId, "messages"),
+    orderBy("createdAt", "asc"),
+    limit(100)
+  );
+
+  chatUnsubscribe = onSnapshot(
+    messagesQuery,
+    snapshot => {
+      if (snapshot.empty) {
+        $("chatMessages").innerHTML =
+          '<div class="empty">Say hello to start the conversation.</div>';
+        return;
+      }
+
+      $("chatMessages").innerHTML = snapshot.docs.map(messageDoc => {
+        const message = messageDoc.data();
+        const mine = message.senderId === currentUser.uid;
+        const date = message.createdAt?.toDate
+          ? message.createdAt.toDate().toLocaleTimeString()
+          : "";
+
+        return (
+          '<div class="chat-bubble ' + (mine ? "mine" : "") + '">' +
+          esc(message.body) +
+          '<div class="chat-time">' +
+          (mine ? "You" : esc(message.senderName || "Friend")) +
+          (date ? " · " + esc(date) : "") +
+          "</div></div>"
+        );
+      }).join("");
+
+      $("chatMessages").scrollTop = $("chatMessages").scrollHeight;
+    },
+    error => {
+      $("chatMessages").innerHTML =
+        '<div class="notice">Could not load messages: ' +
+        esc(error.message) +
+        "</div>";
+    }
+  );
+}
+
+$("chatForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!currentUser || !activeChatId || !activeChatUser) return;
+
+  const body = $("chatText").value.trim();
+  if (!body) return;
+
+  const button = $("sendMessageButton");
+  button.disabled = true;
+
+  try {
+    await addDoc(
+      collection(db, "chats", activeChatId, "messages"),
+      {
+        senderId: currentUser.uid,
+        senderName: profileData.displayName || "THE POST user",
+        body,
+        createdAt: serverTimestamp()
+      }
+    );
+
+    await updateDoc(doc(db, "chats", activeChatId), {
+      lastMessage: body,
+      lastSenderId: currentUser.uid,
+      updatedAt: serverTimestamp()
+    });
+
+    $("chatText").value = "";
+  } catch (error) {
+    showToast("Could not send message: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
   window.acceptRequest=async function(requestId){try{await updateDoc(doc(db,"friendRequests",requestId),{status:"accepted"});showToast("Friend request accepted.");await refreshFriendLists()}catch(error){showToast("Could not accept request: "+error.message)}};
 async function refreshFriendLists(){if(!currentUser)return;try{const [incomingSnap,sentSnap,receivedSnap]=await Promise.all([getDocs(query(collection(db,"friendRequests"),where("recipientId","==",currentUser.uid))),getDocs(query(collection(db,"friendRequests"),where("senderId","==",currentUser.uid))),getDocs(query(collection(db,"friendRequests"),where("recipientId","==",currentUser.uid)))]);friendStates=new Map();const incoming=incomingSnap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.status==="pending");incomingCache=incoming;$("incomingRequests").innerHTML=incoming.length?incoming.map(r=>'<div class="request-row">'+avatarHtml(r.senderName,"","small")+'<div class="person-info"><div class="person-name">'+esc(r.senderName||"THE POST user")+'</div><div class="person-bio">Sent you a friend request</div><div class="request-actions"><button class="btn btn-primary" onclick="acceptRequest(\''+esc(r.id)+'\')">Accept</button></div></div></div>').join(""):'<div class="empty">No new friend requests.</div>';$("rightRequests").innerHTML=incoming.length?incoming.slice(0,3).map(r=>'<div class="request-row">'+avatarHtml(r.senderName,"","small")+'<div class="person-info"><div class="person-name">'+esc(r.senderName||"THE POST user")+'</div><div class="request-actions"><button class="btn btn-primary" onclick="acceptRequest(\''+esc(r.id)+'\')">Accept</button></div></div></div>').join(""):'<div class="empty">No new requests</div>';sentSnap.docs.forEach(d=>{const r=d.data();if(r.status==="pending")friendStates.set(r.recipientId,{state:"sent"});if(r.status==="accepted")friendStates.set(r.recipientId,{state:"accepted"})});receivedSnap.docs.forEach(d=>{const r=d.data();if(r.status==="pending")friendStates.set(r.senderId,{state:"received",requestId:d.id});if(r.status==="accepted")friendStates.set(r.senderId,{state:"accepted"})});await renderFriends(sentSnap.docs,receivedSnap.docs);if($("peopleView").classList.contains("active"))renderPeopleFromCurrent()}catch(error){$("incomingRequests").innerHTML='<div class="notice">Could not load requests: '+esc(error.message)+'</div>';$("friendsList").innerHTML='<div class="notice">Could not load friends: '+esc(error.message)+'</div>'}}
 async function renderFriends(sentDocs,receivedDocs){const ids=new Set();sentDocs.forEach(d=>{const r=d.data();if(r.status==="accepted")ids.add(r.recipientId)});receivedDocs.forEach(d=>{const r=d.data();if(r.status==="accepted")ids.add(r.senderId)});if(!ids.size){$("friendsList").innerHTML='<div class="empty">Your accepted friends will appear here.</div>';return}const people=await Promise.all([...ids].map(async uid=>{const snap=await getDoc(doc(db,"users",uid));return snap.exists()?{id:uid,...snap.data()}:null}));const valid=people.filter(Boolean);$("friendsList").innerHTML=valid.length?valid.map(p=>'<div class="person-row">'+avatarHtml(p.displayName,p.photoURL,"small")+'<div class="person-info"><div class="person-name">'+esc(p.displayName||"THE POST user")+'</div><div class="person-bio">'+esc(p.bio||"Your friend")+'</div></div></div>').join(""):'<div class="empty">Your accepted friends will appear here.</div>'}
