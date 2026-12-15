@@ -743,6 +743,7 @@ window.addComment=async function(event,postId){
   button.disabled=true;
   try{
     await addDoc(collection(db,"posts",postId,"comments"),{
+    
       authorId:currentUser.uid,
       authorName:profileData.displayName||currentUser.displayName||"THE POST user",
       body,
