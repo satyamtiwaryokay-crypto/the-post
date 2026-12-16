@@ -128,7 +128,54 @@ footer{text-align:center;padding:15px;color:#8791a2;background:#fff;margin-top:1
 .manage-post-actions{display:flex;justify-content:flex-end;padding:0 4px 10px}
 .profile-extra-panel{padding:18px;line-height:1.6}
 .profile-extra-panel h2{margin:0 0 12px}
+.profile-cover-large{height:230px;border-radius:0;background:linear-gradient(120deg,#b8d4ff,#e6f0ff)}
+.profile-heading-card{max-width:1300px;margin:-1px auto 0;padding:0 24px 18px;background:#fff;display:flex;align-items:flex-end;gap:18px;min-height:128px}
+.profile-heading-info{flex:1;min-width:0;padding-bottom:4px}
+.profile-heading-info .profile-display-name{font-size:30px;margin:0;line-height:1.2}
+.profile-heading-info .profile-email{font-size:16px}
+.profile-counts{font-size:14px;color:var(--muted);margin-top:5px}
+.profile-heading-card .profile-photo-wrap{margin-top:-66px}
+.profile-heading-card .profile-photo-wrap>.avatar,.profile-public-avatar{width:150px;height:150px;border:5px solid white;box-shadow:0 1px 4px #0002;font-size:48px}
+.profile-public-avatar{margin-top:-45px;flex:none}
+.profile-heading-actions{display:flex;gap:9px;align-items:center;padding-bottom:5px;flex-wrap:wrap}
+.profile-heading-actions #publicProfileActions{display:flex;gap:8px}
+.profile-tabs{max-width:1300px;margin:0 auto 16px;padding:0 20px;display:flex;align-items:center;gap:6px;background:white;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+.profile-tabs button{height:58px;padding:0 18px;background:transparent;color:var(--muted);font-weight:700;border-bottom:3px solid transparent}
+.profile-tabs button.active{color:var(--blue);border-color:var(--blue)}
+.profile-layout{max-width:1300px;margin:0 auto 24px;padding:0 20px;display:grid;grid-template-columns:minmax(260px,.82fr) minmax(0,1.3fr);gap:18px;align-items:start}
+.profile-about-panel{position:sticky;top:82px}
+.profile-card-title,.profile-post-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile-card-title h2,.profile-post-toolbar h2{font-size:21px;margin:0}
+.icon-text-button{background:transparent;color:var(--muted);font-size:22px;padding:5px}
+.profile-main-column{min-width:0}
+.profile-composer{padding:14px 18px;margin-bottom:16px}
+.profile-composer-launch{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--bg);color:var(--muted);border-radius:28px;padding:9px 12px}
+.profile-composer-actions{display:flex;justify-content:space-around;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.profile-composer-actions button{background:transparent;padding:9px;color:var(--muted);font-weight:700}
+.profile-composer-actions button:hover{background:var(--bg);border-radius:8px}
+.profile-post-panel{padding:0;overflow:hidden}
+.profile-post-toolbar{padding:12px 16px}
+.profile-toolbar-actions{display:flex;gap:8px}
+.profile-toolbar-actions .btn{padding:9px 12px}
+.profile-filter-row,.profile-view-switch{display:flex;gap:8px;align-items:center;padding:8px 14px;border-top:1px solid var(--line)}
+.profile-filter-row[hidden]{display:none}
+.profile-filter-row button,.profile-view-switch button{flex:1;background:white;color:var(--muted);padding:9px;border-radius:7px;font-weight:700}
+.profile-filter-row button.active,.profile-view-switch button.active{color:var(--blue);background:#e7f3ff}
+.profile-post-list{padding:8px 12px}
+.profile-post-list.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.profile-post-list.grid .profile-post-item{min-width:0}
+.profile-post-list.grid .profile-post-item>.post-card{height:100%;margin:0;padding:10px}
+.profile-post-list.grid .profile-post-item .post-body{max-height:100px;overflow:hidden}
+.profile-post-list.grid .post-actions button{font-size:12px;gap:4px;padding:5px}
+.profile-post-item{min-width:0}
+.manage-post-actions{display:flex;justify-content:flex-end;padding:0 4px 10px}
+.profile-extra-panel{padding:18px;line-height:1.6}
+.profile-extra-panel h2{margin:0 0 12px}
 .profile-dashboard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.profile-dashboard-grid>div{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:10px;background:var(--bg)}.profile-dashboard-grid strong{font-size:24px;color:var(--blue)}.profile-dashboard-grid span{color:var(--muted)}.profile-public-tab-actions{display:flex;gap:8px;flex-wrap:wrap}
+.profile-extra-panel[hidden]{display:none}
+.profile-form-actions{display:flex;gap:8px;margin-top:14px}
+.profile-note{line-height:1.45}
+@media(max-width:850px){.profile-layout{grid-template-columns:1fr}.profile-about-panel{position:static}.profile-heading-card{padding:0 16px 14px;gap:12px}.profile-heading-card .profile-photo-wrap>.avatar,.profile-public-avatar{width:112px;height:112px}.profile-heading-info .profile-display-name{font-size:24px}.profile-heading-actions .btn{padding:9px 10px;font-size:13px}}
 .profile-extra-panel[hidden]{display:none}
 .profile-form-actions{display:flex;gap:8px;margin-top:14px}
 .profile-note{line-height:1.45}
@@ -149,8 +196,8 @@ footer{text-align:center;padding:15px;color:#8791a2;background:#fff;margin-top:1
 <div class="app-grid">
   <aside class="side left-column"><div class="side-card"><button type="button" class="profile-short" id="sideProfileButton" aria-label="Open my profile"><span class="avatar small" id="sideAvatar">P</span><span id="sideName">My profile</span></button><button class="nav-item active" data-view="feedView"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg></span>Home feed</button><button class="nav-item" data-view="reelsView"><span class="nav-icon">▶</span>Reels</button><button class="nav-item" data-view="peopleView"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6 2 0 3.7.6 4.8 1.7M17 11v6m-3-3h6"/></svg></span>Find people</button><button class="nav-item" data-view="friendsView"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.5-5.5 6.5-5.5 2.2 0 4 .7 5.1 2"/><circle cx="17" cy="9" r="2.5"/><path d="M16 15c3.4 0 5.5 
   <main class="center-column">
-    <section class="view active" id="feedView"><div class="card create-post-card"><div class="composer-heading"><h2>Create post</h2><span>Share a moment with your community</span></div><form id="postForm"><div class="composer"><button type="button" class="avatar" id="composerAvatar" aria-label="Open my profile">P</button><div class="composer-inputs"><div class="composer-text-row"><textarea id="postText" maxlength="500" placeholder="What’s on your mind?"></textarea><label class="photo-picker icon-picker" title="Add photos or videos" aria-label="Add photos or videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg><input id="postMediaInput" type="file" accept="image/*,video/mp4,video/webm" multiple></label></div><span class="photo-name" id="postMediaName"></span></div></div><div class="composer-bottom"><button class="btn btn-primary" id="postButton" type="sub
     <section class="view active" id="feedView"><div class="card create-post-card"><div class="composer-heading"><h2>Create post</h2><span>Share a moment with your community</span></div><form id="postForm"><div class="composer"><button type="button" class="avatar" id="composerAvatar" aria-label="Open my profile">P</button><div class="composer-inputs"><div class="composer-text-row"><textarea id="postText" maxlength="500" placeholder="What’s on your mind? Add a photo and write about it…"></textarea><label class="photo-picker icon-picker" title="Add photos or videos" aria-label="Add photos or videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg><input id="postMediaInput" type="file" accept="image/*,video/mp4,video/webm" multiple></label></div><span class="photo-name" id="postMediaName"></span><div class="composer-media-preview" id="postMediaPreview"></div></
+    <section class="view active" id="feedView"><div class="card create-post-card"><div class="composer-heading"><h2>Create post</h2><span>Share a moment with your community</span></div><form id="postForm"><div class="composer"><button type="button" class="avatar" id="composerAvatar" aria-label="Open my profile">P</button><div class="composer-inputs"><div class="composer-text-row"><textarea id="postText" maxlength="500" placeholder="What’s on your mind?"></textarea><label class="photo-picker icon-picker" title="Add photos or videos" aria-label="Add photos or videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg><input id="postMediaInput" type="file" accept="image/*,video/mp4,video/webm" multiple></label></div><span class="photo-name" id="postMediaName"></span></div></div><div class="composer-bottom"><button class="btn btn-primary" id="postButton" type="sub
     <section class="view" id="friendsView"><div class="card"><h2 class="section-title">Friend requests</h2><div id="incomingRequests"><div class="empty">Loading requests…</div></div></div><div class="card"><h2 class="section-title">Your friends</h2><div id="friendsList"><div class="empty">Loading friends…</div></div></div></section>
     <section class="view" id="profileView">
   <div class="profile-cover profile-cover-large"></div>
@@ -170,7 +217,30 @@ footer{text-align:center;padding:15px;color:#8791a2;background:#fff;margin-top:1
       <div class="card profile-extra-panel" id="ownProfileExtraPanel" hidden></div>
     </main>
   </div>
+    <section class="view" id="profileView">
+  <div class="profile-cover profile-cover-large"></div>
+  <div class="profile-heading-card">
+    <div class="profile-photo-wrap"><button type="button" class="avatar" id="profileAvatar" aria-label="Profile photo">P</button><label class="profile-photo-edit" for="profilePhotoInput" title="Change profile photo" aria-label="Change profile photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.5"/></svg></label><input id="profilePhotoInput" type="file" accept="image/*" hidden></div>
+    <div class="profile-heading-info"><div class="profile-display-name" id="profileDisplayName">My profile</div><div class="profile-email" id="profileEmail"></div><div class="profile-counts" id="profileCounts">Friends</div></div>
+    <div class="profile-heading-actions"><button class="btn btn-primary" type="button" onclick="showOwnProfileTab('dashboard')">▥ Dashboard</button><button class="btn btn-light" id="editProfileButton" type="button" onclick="toggleProfileEdit(true)">✎ Edit profile</button></div>
+  </div>
+  <nav class="profile-tabs" aria-label="My profile sections"><button class="active" type="button" data-own-tab="all" onclick="showOwnProfileTab('all')">All</button><button type="button" data-own-tab="about" onclick="showOwnProfileTab('about')">About</button><button type="button" data-own-tab="reels" onclick="showOwnProfileTab('reels')">Reels</button><button type="button" data-own-tab="photos" onclick="showOwnProfileTab('photos')">Photos</button><button type="button" data-own-tab="friends" onclick="showOwnProfileTab('friends')">Friends</button><button type="button" data-own-tab="more" onclick="showOwnProfileTab('more')">More ▾</button></nav>
+  <div class="profile-layout">
+    <aside class="card profile-about-panel"><div class="profile-card-title"><h2>Personal details</h2><button type="button" class="icon-text-button" aria-label="Edit personal details" onclick="toggleProfileEdit(true)">✎</button></div><div class="profile-details" id="profileDetails"></div>
+      <form id="profileForm" class="profile-form" hidden><label for="profileName">Name</label><input id="profileName" maxlength="60" required><label for="profilePublicId">THE POST ID</label><div class="id-input profile-id-input"><span class="id-input-prefix">@</span><input id="profilePublicId" maxlength="40" placeholder="Choose your ID" required></div><small>Choose any ID you like after @. Numbers and symbols are optional. Each ID can be used by one account only.</small><label for="profileBio">Bio</label><textarea id="profileBio" maxlength="250" placeholder="Write a little about yourself"></textarea><label for="profileCity">City</label><input id="profileCity" maxlength="100" placeholder="Your city"><label for="profileWork">Work</label><input id="profileWork" maxlength="120" placeholder="Where you work"><label for="profileEducation">Education</label><input id="profileEducation" maxlength="120" placeholder="Where you studied"><label for="profileWebsite">Website</label><input id="profileW
+    </aside>
+    <main class="profile-main-column">
+      <div class="card profile-composer" id="profileComposerCard"><button type="button" class="profile-composer-launch" onclick="openFeedComposer()"><span class="avatar small" id="profileComposerAvatar">P</span><span>What’s on your mind?</span></button><div class="profile-composer-actions"><button type="button" onclick="openFeedPhotoPicker()">▧ Photo/video</button><button type="button" onclick="switchView('reelsView')">▣ Reel</button></div></div>
+      <div class="card profile-post-panel" id="ownProfilePostPanel"><div class="profile-post-toolbar"><h2 id="ownProfileSectionTitle">Posts</h2><div class="profile-toolbar-actions"><button type="button" class="btn btn-light" onclick="toggleOwnProfileFilters()">☷ Filters</button><button type="button" class="btn btn-light" id="managePostsButton" onclick="toggleManageProfilePosts()">⚙ Manage posts</button></div></div><div class="profile-filter-row" id="ownProfileFilters" hidden><button type="button" class="active" onclick="filterOwnProfilePosts('all')">All</button><button type="button" onclick="filterOwnProfilePosts('photos')">Photos</button><button type="button" onclick="filterOwnProfilePosts('videos')">Videos</button></div><div class="profile-view-switch"><button type="button" class="active" data-post-layout="list" onclick="setProfilePostLayout('list')">☰ List view</button><button type="button" data-post-layout="grid" onclick="setProfilePostLayout('grid')">▦ Grid view</button></div><div
+      <div class="card profile-extra-panel" id="ownProfileExtraPanel" hidden></div>
+    </main>
+  </div>
 </section>
+<section class="view" id="publicProfileView">
+  <div class="profile-cover profile-cover-large"></div>
+  <div class="profile-heading-card public-profile-heading"><div class="avatar profile-public-avatar" id="publicProfileAvatar">P</div><div class="profile-heading-info"><div class="profile-display-name" id="publicProfileName">Profile</div><div class="profile-email" id="publicProfileId"></div><div class="profile-counts" id="publicProfileCounts">THE POST member</div></div><div class="profile-heading-actions"><div id="publicProfileActions"></div><button type="button" class="btn btn-light" onclick="goBackFromPublicProfile()">← Back</button></div></div>
+  <nav class="profile-tabs" aria-label="Profile sections"><button class="active" type="button" data-public-tab="all" onclick="showPublicProfileTab('all')">All</button><button type="button" data-public-tab="about" onclick="showPublicProfileTab('about')">About</button><button type="button" data-public-tab="reels" onclick="showPublicProfileTab('reels')">Reels</button><button type="button" data-public-tab="photos" onclick="showPublicProfileTab('photos')">Photos</button><button type="button" data-public-tab="friends" onclick="showPublicProfileTab('friends')">Friends</button><button type="button" data-public-tab="more" onclick="showPublicProfileTab('more')">More ▾</button></nav>
+  <div class="profile-layout"><aside class="card profile-about-panel"><div class="profile-card-title"><h2>Personal details</h2></div><div class="profile-details" id="publicProfileDetails"></div></aside><main class="profile-main-column"><div class="card profile-post-panel"><div class="profile-post-toolbar"><h2 id="publicProfileSectionTitle">Posts</h2></div><div class="profile-view-switch"><button type="button" class="active" data-public-layout="list" onclick="setPublicProfileLayout('list')">☰ List view</button><button type="button" data-public-layout="grid" onclick="setPublicProfileLayout('grid')">▦ Grid view</button></div><div id="publicProfilePosts" class="profile-post-list"><div class="empty">Loading posts…</div></div></div><div class="card profile-extra-panel" id="publicProfileExtraPanel" hidden></div></main></div>
 <section class="view" id="publicProfileView">
   <div class="profile-cover profile-cover-large"></div>
   <div class="profile-heading-card public-profile-heading"><div class="avatar profile-public-avatar" id="publicProfileAvatar">P</div><div class="profile-heading-info"><div class="profile-display-name" id="publicProfileName">Profile</div><div class="profile-email" id="publicProfileId"></div><div class="profile-counts" id="publicProfileCounts">THE POST member</div></div><div class="profile-heading-actions"><div id="publicProfileActions"></div><button type="button" class="btn btn-light" onclick="goBackFromPublicProfile()">← Back</button></div></div>
@@ -265,7 +335,6 @@ async function compressPhoto(file,maxChars=500000) {
 }
 function readFileDataUrl(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Could not read the selected file."));reader.readAsDataURL(file)})}
 async function preparePostMedia(files,forReel=false){if(files.length>(forReel?1:5))throw new Error(forReel?"Choose one video for a Reel.":"You can attach up to five photos or videos.");const media=[];let total=0;for(const file of files){let type,data;if(file.type.startsWith("image/")){if(forReel)throw new Error("A Reel needs a video file.");type="image";data=await compressPhoto(file,180000)}else if(file.type==="video/mp4"||file.type==="video/webm"){type="video";const maxBytes=forReel?450000:220000;if(file.size>maxBytes)throw new Error((forReel?"Reel":"Post")+" video is too large for free Firestore mode. Choose a smaller/shorter clip (max "+Math.round(maxBytes/1000)+" KB).");data=await readFileDataUrl(file)}else throw new Error("Choose JPG/PNG/WEBP photos or MP4/WEBM videos.");total+=data.length;if(total>650000)throw new Error("These media files are too large together for free Firestore mode. Choose fewer or smaller files.");media.push({type,data})}return media}
-$("postMediaInput").addEventListener("change",()=>{$("postMediaName").textContent=[...$("postMediaInput").files].map(file=>file.name).join(", ")});
 function renderPostMediaPreview(){
   const input=$("postMediaInput"),preview=$("postMediaPreview"),files=[...input.files];
   preview.replaceChildren();
@@ -282,6 +351,7 @@ function renderPostMediaPreview(){
   preview.classList.toggle("visible",files.length>0);
 }
 $("postMediaInput").addEventListener("change",renderPostMediaPreview);
+$("postMediaInput").addEventListener("change",()=>{$("postMediaName").textContent=[...$("postMediaInput").files].map(file=>file.name).join(", ")});
 $("reelVideoInput").addEventListener("change",()=>{$("reelVideoName").textContent=$("reelVideoInput").files[0]?.name||""});
 $("messageImageInput").addEventListener("change", () => {
   const file = $("messageImageInput").files[0];
@@ -320,8 +390,8 @@ $("postForm").addEventListener("submit", async event => {
     await addDoc(collection(db, "posts"), post);
     $("postText").value = "";
     $("postMediaInput").value = "";
-    $("postMediaName").textContent = "";
     $("postMediaName").textContent = ""; renderPostMediaPreview();
+    $("postMediaName").textContent = "";
     showToast("Your post was shared.");
   } catch (error) {
     showToast("Could not post: " + error.message);
@@ -335,6 +405,46 @@ function profilePostHasMedia(post,type){const media=Array.isArray(post.media)?po
 function profilePostMatches(post,tab,filter){if(tab==="reels")return post.kind==="reel";if(tab==="photos")return profilePostHasMedia(post,"image");if(tab==="all"&&filter==="photos")return profilePostHasMedia(post,"image");if(tab==="all"&&filter==="videos")return profilePostHasMedia(post,"video");return tab==="all"||tab==="dashboard"||tab==="more"}
 function profilePostMarkup(post,manage=false){return '<div class="profile-post-item">'+renderPost(post)+(manage?'<div class="manage-post-actions"><button class="btn btn-light" type="button" onclick="deleteOwnProfilePost(&quot;'+esc(post.id)+'&quot;)">Delete post</button></div>':'')+'</div>'}
 function paintProfileCounts(){$("profileCounts").textContent=profileFriendCache.length+" friends · "+ownProfilePostsCache.length+" posts"}
+function renderOwnProfileTab() {
+  const panel = $("ownProfilePostPanel");
+  const extra = $("ownProfileExtraPanel");
+  const composer = $("profileComposerCard");
+  if (!panel || !extra) return;
+  panel.hidden = false;
+  extra.hidden = true;
+  composer.hidden = ownProfileTab !== "all";
+  document.querySelectorAll("[data-own-tab]").forEach(button => button.classList.toggle("active", button.dataset.ownTab === ownProfileTab));
+  $("ownProfileFilters").hidden = ownProfileTab !== "all" || $("ownProfileFilters").dataset.open !== "true";
+  const titles = {all:"Posts", reels:"Reels", photos:"Photos", dashboard:"Dashboard", friends:"Friends", about:"About", more:"More about this profile"};
+  $("ownProfileSectionTitle").textContent = titles[ownProfileTab] || "Posts";
+  const layout = $("myPosts");
+  layout.classList.toggle("grid", profilePostLayout === "grid");
+  document.querySelectorAll("[data-post-layout]").forEach(button => button.classList.toggle("active", button.dataset.postLayout === profilePostLayout));
+  if (["friends", "about", "dashboard", "more"].includes(ownProfileTab)) {
+    panel.hidden = true;
+    extra.hidden = false;
+    if (ownProfileTab === "friends") {
+      const rows = profileFriendCache.map(person => {
+        const id = esc(person.id);
+        const name = esc(person.displayName || "THE POST user");
+        const handle = person.publicId ? profileLink(person.id, "@" + person.publicId) : "";
+        return '<div class="person-row">' + avatarHtml(person.displayName, person.photoURL, "small") + '<div class="person-info"><div>' + profileLink(person.id, name) + '</div><div class="person-bio">' + handle + '</div></div><button class="btn btn-light" onclick="openChat(&quot;' + id + '&quot;)">Message</button></div>';
+      }).join("");
+      extra.innerHTML = "<h2>Friends · " + profileFriendCache.length + "</h2>" + (rows || '<div class="empty">No friends yet. Find people to connect.</div>');
+    } else if (ownProfileTab === "dashboard") {
+      const reels = ownProfilePostsCache.filter(post => post.kind === "reel").length;
+      extra.innerHTML = '<h2>Profile dashboard</h2><div class="profile-dashboard-grid"><div><strong>' + ownProfilePostsCache.length + '</strong><span>Posts and Reels</span></div><div><strong>' + profileFriendCache.length + '</strong><span>Friends</span></div><div><strong>' + reels + '</strong><span>Reels</span></div></div><p>Manage your profile information and posts from this page.</p><button class="btn btn-primary" type="button" onclick="toggleProfileEdit(true)">Edit profile</button>';
+    } else if (ownProfileTab === "about") {
+      extra.innerHTML = '<h2>About</h2>' + $("profileDetails").innerHTML + '<button class="btn btn-light" type="button" onclick="toggleProfileEdit(true)">Edit details</button>';
+    } else {
+      extra.innerHTML = '<h2>More about this profile</h2><p>THE POST ID: ' + esc(profileData.publicId ? "@" + profileData.publicId : "Not set") + '</p><p>Keep your profile details up to date so friends can recognize you.</p><button class="btn btn-light" type="button" onclick="toggleProfileEdit(true)">Edit profile details</button>';
+    }
+    return;
+  }
+  const filtered = ownProfilePostsCache.filter(post => profilePostMatches(post, ownProfileTab, ownPostFilter));
+  layout.innerHTML = filtered.length ? filtered.map(post => profilePostMarkup(post, manageMyPosts)).join("") : '<div class="empty">' + (ownProfileTab === "reels" ? "You haven’t shared a Reel yet." : ownProfileTab === "photos" ? "No photo posts yet." : "You haven’t posted anything yet.") + '</div>';
+  syncLikeButtons(filtered);
+  syncPostCounts(filtered);
 function renderOwnProfileTab() {
   const panel = $("ownProfilePostPanel");
   const extra = $("ownProfileExtraPanel");
@@ -647,9 +757,21 @@ async function renderFriends(sentDocs,receivedDocs){
   sentDocs.forEach(d=>{const r=d.data();if(r.status==="accepted")ids.add(r.recipientId)});
   receivedDocs.forEach(d=>{const r=d.data();if(r.status==="accepted")ids.add(r.senderId)});
   if(!ids.size){
+async function renderFriends(sentDocs,receivedDocs){
+  const ids=new Set();
+  sentDocs.forEach(d=>{const r=d.data();if(r.status==="accepted")ids.add(r.recipientId)});
+  receivedDocs.forEach(d=>{const r=d.data();if(r.status==="accepted")ids.add(r.senderId)});
+  if(!ids.size){
     profileFriendCache=[];
     paintProfileCounts();
     if(ownProfileTab==="friends")renderOwnProfileTab();
+    $("friendsList").innerHTML='<div class="empty">Your accepted friends will appear here.</div>';
+    $("rightFriends").innerHTML='<div class="empty">Your friends will appear here.</div>';
+    $("feedFriends").innerHTML='<button type="button" class="feed-friend" onclick="openFindPeople()"><span class="avatar">+</span><span class="feed-friend-name">Find friends</span></button>';
+    return;
+  }
+  const people=await Promise.all([...ids].map(async uid=>{const snap=await getDoc(doc(db,"users",uid));return snap.exists()?{id:uid,...snap.data()}:null}));
+  const valid=people.filter(Boolean);
     $("friendsList").innerHTML='<div class="empty">Your accepted friends will appear here.</div>';
     $("rightFriends").innerHTML='<div class="empty">Your friends will appear here.</div>';
     $("feedFriends").innerHTML='<button type="button" class="feed-friend" onclick="openFindPeople()"><span class="avatar">+</span><span class="feed-friend-name">Find friends</span></button>';
@@ -662,7 +784,11 @@ async function renderFriends(sentDocs,receivedDocs){
   $("friendsList").innerHTML=valid.length?valid.map(p=>'<div class="person-row">'+avatarHtml(p.displayName,p.photoURL,"small")+'<div class="person-info"><div class="person-name">'+profileLink(p.id,p.displayName||"THE POST user")+'</div><div class="person-bio">'+(p.publicId?profileLink(p.id,"@"+p.publicId)+" · ":"")+esc(p.bio||"Your friend")+'</div></div><button class="btn btn-light" onclick="openChat(&quot;'+esc(p.id)+'&quot;)">Message</button></div>').join(""):'<div class="empty">Your accepted friends will appear here.</div>';
   $("rightFriends").innerHTML=valid.length?valid.slice(0,6).map(p=>'<button type="button" class="contact-row" onclick="openPublicProfile(&quot;'+esc(p.id)+'&quot;)">'+avatarHtml(p.displayName,p.photoURL,"small")+'<span>'+esc(p.displayName||"THE POST user")+'</span></button>').join(""):'<div class="empty">Your friends will appear here.</div>';
   $("feedFriends").innerHTML=valid.length?valid.slice(0,12).map(p=>'<button type="button" class="feed-friend" onclick="openPublicProfile(&quot;'+esc(p.id)+'&quot;)">'+avatarHtml(p.displayName,p.photoURL,"")+'<span class="feed-friend-name">'+esc(p.displayName||"THE POST user")+'</span></button>').join(""):'<button type="button" class="feed-friend" onclick="openFindPeople()"><span class="avatar">+</span><span class="feed-friend-name">Find friends</span></button>';
+  $("friendsList").innerHTML=valid.length?valid.map(p=>'<div class="person-row">'+avatarHtml(p.displayName,p.photoURL,"small")+'<div class="person-info"><div class="person-name">'+profileLink(p.id,p.displayName||"THE POST user")+'</div><div class="person-bio">'+(p.publicId?profileLink(p.id,"@"+p.publicId)+" · ":"")+esc(p.bio||"Your friend")+'</div></div><button class="btn btn-light" onclick="openChat(&quot;'+esc(p.id)+'&quot;)">Message</button></div>').join(""):'<div class="empty">Your accepted friends will appear here.</div>';
+  $("rightFriends").innerHTML=valid.length?valid.slice(0,6).map(p=>'<button type="button" class="contact-row" onclick="openPublicProfile(&quot;'+esc(p.id)+'&quot;)">'+avatarHtml(p.displayName,p.photoURL,"small")+'<span>'+esc(p.displayName||"THE POST user")+'</span></button>').join(""):'<div class="empty">Your friends will appear here.</div>';
+  $("feedFriends").innerHTML=valid.length?valid.slice(0,12).map(p=>'<button type="button" class="feed-friend" onclick="openPublicProfile(&quot;'+esc(p.id)+'&quot;)">'+avatarHtml(p.displayName,p.photoURL,"")+'<span class="feed-friend-name">'+esc(p.displayName||"THE POST user")+'</span></button>').join(""):'<button type="button" class="feed-friend" onclick="openFindPeople()"><span class="avatar">+</span><span class="feed-friend-name">Find friends</span></button>';
   if(ownProfileTab==="friends")renderOwnProfileTab();
+}
 }
 function renderPeopleFromCurrent(){const term=$("peopleSearch").value.trim();loadPeople(term)}
 function startFeed(){if(feedUnsubscribe)feedUnsubscribe();if(ownPostsUnsubscribe)ownPostsUnsubscribe();const q=query(collection(db,"posts"),orderBy("createdAt","desc"),limit(60));feedUnsubscribe=onSnapshot(q,async snap=>{const posts=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.kind!=="reel");$("feedList").innerHTML=posts.length?posts.slice(0,40).map(renderPost).join(""):'<div class="card empty">No posts yet. Be the first to share something.</div>';await syncLikeButtons(posts.slice(0,40));syncPostCounts(posts.slice(0,40))},error=>{$("feedList").innerHTML='<div class="card notice">Could not load posts: '+esc(error.message)+'</div>'});const mineQuery=query(collection(db,"posts"),where("authorId","==",currentUser.uid),limit(100));ownPostsUnsubscribe=onSnapshot(mineQuery,snap=>{ownProfilePostsCache=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));paintProfileCounts();renderOwnProfileTab()},error=>{$("myPosts").innerHTML='<di
