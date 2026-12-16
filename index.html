@@ -33,37 +33,7 @@ footer{text-align:center;padding:15px;color:#8791a2;background:#fff;margin-top:1
 .profile-form[hidden]{display:none}.profile-form label{display:block;font-weight:700;margin:12px 0 6px}.profile-form input,.profile-form textarea,.profile-form select{width:100%;padding:11px;border:1px solid #dad2e0;border-radius:8px;background:#fff}.profile-form textarea{min-height:80px;resize:vertical}.profile-form .id-input{margin:0}.profile-form small{display:block;color:var(--muted);font-size:12px;line-height:1.45;margin-top:6px}
 .notice{background:#fff8e1;color:#6b4e00;padding:12px;border-radius:9px;margin:10px 0;line-height:1.45}.empty{color:var(--muted);text-align:center;padding:24px 10px}.status-line{font-size:13px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:10;background:#242526;color:white;padding:12px 18px;border-radius:10px;box-shadow:0 4px 15px #0003;max-width:min(90vw,560px);display:none;text-align:center}
-.post-actions {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 24px;
-    border-top: 1px solid var(--line);
-    padding-top: 10px;
-}
-
-.post-actions button {
-    flex: 0 1 150px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    padding: 9px 6px;
-    background: transparent;
-    color: var(--muted);
-    font-weight: 700;
-}
-
-@media (max-width: 560px) {
-    .post-actions {
-        gap: 6px;
-    }
-
-    .post-actions button {
-        flex: 1 1 0;
-        min-width: 0;
-    }
-}
+.post-actions{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:10px}.post-actions button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 6px;background:transparent;color:var(--muted);font-weight:700}.post-actions button:hover{background:var(--bg);border-radius:8px}.post-actions button.is-liked{color:var(--blue)}.post-actions svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 20px}.post-actions .like-button.is-liked svg{fill:var(--blue);stroke:var(--blue)}.action-count{font-size:13px;color:var(--muted);font-weight:600}.comments-panel{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.comment-item{padding:8px 10px;background:var(--bg);border-radius:12px;margin:7px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.comment-author{font-weight:700;margin-bottom:3px}.comment-form{display:flex;gap:8px;margin-top:10px}.comment-form textarea{flex:1;min-width:0;border:0;border-radius:18px;background:var(--bg);padding:10px 13px;resize:vertical;min-height:42px}.comment-form button{align-self:flex-end}
 @media(max-width:1180px){.app-grid{grid-template-columns:250px minmax(0,680px);max-width:1010px;gap:20px}.right-column{display:none}.topbar{grid-template-columns:minmax(240px,1fr) minmax(280px,560px) minmax(150px,1fr)}}
 @media(max-width:700px){.site-header{height:58px;padding:0 14px}.brand{font-size:22px}.hero{padding:30px 15px 18px}.hero h1{font-size:clamp(34px,9vw,48px)}.hero p{margin:10px auto 16px}.company-logo{width:min(55vw,165px);max-height:104px;margin-top:8px}.features{display:flex;overflow-x:auto;gap:12px;margin:0 auto 14px;padding:10px 15px}.feature{min-width:min(250px,78vw);padding:17px}.auth{margin:15px;padding:24px}.topbar{height:58px;padding:0 10px;grid-template-columns:minmax(0,1fr) auto;gap:8px}.top-left{gap:8px;min-width:0}.top-brand{font-size:20px;white-space:nowrap}.search-wrap{width:min(35vw,180px)}.search-wrap input{padding:10px 10px 10px 34px}.search-icon{left:12px;top:9px}.top-center{position:fixed;bottom:0;left:0;right:0;height:58px;background:white;box-shadow:0 -1px 5px #0002;justify-content:space-around;z-index:8;padding:0 5px}.top-tab{flex:1;min-width:0;border-radius:0;font-size:18px}.top-right{gap:6px}.top-right .btn{padding:8px 9px;font-size:11px;white-space:nowrap}.top-right .avatar{display:inline-flex;width:32px;height:32px}.app-grid{display:block;margin:8px auto;padding:0 8px}.left-column{display:none}.center-column{padding-bottom:68px}.card{padding:13px}.section-title{font-size:17px}.profile-cover{height:105px}.profile-top .avatar{width:72px;height:72px}.profile-display-name{font-size:20px}.person-row .btn{padding:7px 9px}.post-card{padding:13px}}
 .chat-messages {
