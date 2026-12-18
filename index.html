@@ -168,694 +168,36 @@ footer{text-align:center;padding:15px;color:#8791a2;background:#fff;margin-top:1
         gap: 6px;
     }
 }
-  /* =====================================
-   THE POST - INDIAN TRICOLOUR THEME
-   DESIGN ONLY - NO FEATURE CHANGES
-===================================== */
 
-:root {
-  --blue: #f06416;
-  --blue-dark: #d94c08;
+/* THE POST Reels viewer */
+.reels-page-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 14px;padding:0 4px}
+.reels-page-heading h2{margin:0;font-size:22px}.reels-page-heading span{color:#777;font-size:13px}
+.reels-list{display:flex;flex-direction:column;align-items:center;gap:22px}
+.reel-card{position:relative;width:min(100%,430px);height:min(78vh,760px);min-height:520px;overflow:hidden;border-radius:18px;background:#101010;color:#fff;isolation:isolate;box-shadow:0 8px 30px rgba(20,10,30,.16)}
+.reel-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#080808;z-index:0}
+.reel-video-missing{display:grid;place-items:center;height:100%;color:#fff}
+.reel-gradient{position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.76));pointer-events:none;z-index:1}
+.reel-topbar{position:absolute;z-index:3;top:12px;left:14px;right:12px;display:flex;align-items:center;justify-content:space-between;font-weight:700;text-shadow:0 1px 5px #000}
+.reel-topbar .post-menu-trigger{color:#fff;background:rgba(0,0,0,.35);border:0;border-radius:50%;width:38px;height:38px;font-size:25px}
+.reel-topbar .post-options-menu{right:0;top:42px;z-index:8}
+.reel-action-rail{position:absolute;z-index:3;right:10px;bottom:115px;display:flex;flex-direction:column;align-items:center;gap:15px}
+.reel-rail-button{width:48px;min-height:48px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:rgba(0,0,0,.25);border-radius:24px;color:#fff;font-size:11px;text-shadow:0 1px 3px #000}
+.reel-rail-button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.reel-rail-button.like-button[aria-pressed="true"]{color:#ff5578}
+.reel-rail-button .action-count{font-size:11px;margin:0}
+.reel-rail-button.reel-more{font-size:28px;line-height:18px}
+.reel-bottom-info{position:absolute;z-index:2;left:14px;right:68px;bottom:18px;color:#fff;text-shadow:0 1px 4px #000}
+.reel-creator-row{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.reel-creator-row .avatar{border:1px solid #fff;flex:0 0 auto}
+.reel-creator-text{min-width:0}.reel-creator-name{font-weight:700;font-size:14px}.reel-creator-name a,.reel-creator-handle a{color:#fff;text-decoration:none}
+.reel-creator-handle{font-size:12px;opacity:.88}.reel-follow-placeholder{border:1px solid #fff;background:transparent;color:#fff;border-radius:18px;padding:5px 11px;font-weight:700}
+.reel-caption{font-size:14px;line-height:1.4;max-height:4.2em;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+.reel-card .comments-panel{position:absolute;z-index:6;left:0;right:0;bottom:0;max-height:55%;overflow:auto;background:#fff;color:#222;padding:12px;border-radius:16px 16px 0 0;text-shadow:none}
+.reel-composer-card{margin-bottom:14px}.reel-upload-form textarea{width:100%;min-height:78px;resize:vertical;padding:12px;border:1px solid #e4dfeb;border-radius:10px;font:inherit;margin:8px 0}
+.reel-file-picker{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid #ded6e9;border-radius:10px;cursor:pointer;font-weight:600}
+.reel-file-picker input{max-width:220px}.reel-upload-form .composer-bottom{margin-top:12px}
+@media(max-width:600px){.reels-page-heading{padding:0 8px}.reel-card{width:100%;height:calc(100dvh - 120px);min-height:500px;max-height:820px;border-radius:12px}.reels-list{gap:12px}.reel-action-rail{right:7px;bottom:112px;gap:12px}.reel-bottom-info{left:11px;right:62px;bottom:14px}}
 
-  --accent: #138044;
-  --accent-dark: #086334;
-
-  --bg: #fffaf2;
-  --text: #202b25;
-  --muted: #74766f;
-  --line: #eee6da;
-  --white: #ffffff;
-
-  --green: #168044;
-
-  --shadow: 0 5px 22px rgba(85, 65, 35, 0.09);
-}
-
-/* MAIN BACKGROUND */
-
-body {
-  background:
-    radial-gradient(circle at 0% 18%, #ffdfbd 0, transparent 23%),
-    radial-gradient(circle at 100% 40%, #d9efd9 0, transparent 24%),
-    linear-gradient(135deg, #fffdf9, #fff7eb);
-
-  color: var(--text);
-}
-
-/* DECORATIVE BACKGROUND WAVES */
-
-body::before {
-  content: "";
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 145px;
-  pointer-events: none;
-  z-index: -1;
-
-  background:
-    linear-gradient(
-      170deg,
-      transparent 35%,
-      #ffad52 36%,
-      #ffad52 43%,
-      transparent 44%
-    ),
-    linear-gradient(
-      190deg,
-      transparent 55%,
-      #ffffff 56%,
-      #ffffff 65%,
-      #168044 66%,
-      #168044 76%,
-      transparent 77%
-    );
-}
-
-/* HEADER */
-
-.site-header,
-.topbar {
-  background: rgba(255,255,255,0.96);
-  box-shadow: 0 3px 15px rgba(50,40,20,0.09);
-  border-bottom: 1px solid #f4e7d6;
-}
-
-/* BRAND */
-
-.brand,
-.top-brand {
-  color: #f06416;
-}
-
-.top-brand {
-  font-weight: 900;
-}
-
-/* BUTTONS */
-
-.btn-primary {
-  background: linear-gradient(135deg, #ff8b24, #ed590b);
-  color: #fff;
-  border-radius: 25px;
-  box-shadow: 0 3px 10px #f0641630;
-}
-
-.btn-primary:hover {
-  background: #d94c08;
-}
-
-.btn-light {
-  background: #fff0df;
-  color: #e65b0b;
-}
-
-.btn-muted {
-  background: #edf4ed;
-  color: #17643a;
-}
-
-/* SEARCH */
-
-.search-wrap input {
-  background: #fff4e8;
-  border: 1px solid #f5e5d3;
-  color: #24352b;
-}
-
-.search-wrap input:focus {
-  box-shadow: 0 0 0 2px #ffca91;
-}
-
-/* TOP NAVIGATION */
-
-.top-tab {
-  color: #345343;
-}
-
-.top-tab:hover {
-  background: #fff5e9;
-  color: #ed6817;
-}
-
-.top-tab.active {
-  color: #f06416;
-  border-color: #f06416;
-}
-
-/* CARDS */
-
-.side-card,
-.card,
-.feature,
-.auth {
-  background: #ffffff;
-  border: 1px solid #f1e9df;
-  border-radius: 18px;
-  box-shadow: var(--shadow);
-}
-
-/* LEFT MENU */
-
-.nav-item {
-  color: #26372d;
-  border-radius: 25px;
-}
-
-.nav-item:hover,
-.nav-item.active {
-  background: linear-gradient(90deg, #ffe2c1, #fff2e3);
-  color: #e95c0b;
-}
-
-/* NAVIGATION ICONS */
-
-.nav-item:nth-child(odd) .nav-icon {
-  color: #168044;
-}
-
-.nav-item:nth-child(even) .nav-icon {
-  color: #ed6817;
-}
-
-/* PROFILE */
-
-.profile-short {
-  border-bottom: 1px solid #eee5d9;
-}
-
-.avatar {
-  background: #fff0df;
-  color: #e65b0b;
-}
-
-.profile-cover {
-  background: linear-gradient(
-    120deg,
-    #ffbd77,
-    #ffffff,
-    #a9d9b4
-  );
-}
-
-/* FEED */
-
-.post-card {
-  border-radius: 18px;
-  margin-bottom: 17px;
-  background: #ffffff;
-  box-shadow: 0 5px 20px rgba(65,50,30,0.08);
-}
-
-.post-body {
-  color: #28362e;
-}
-
-.post-time {
-  color: #85847e;
-}
-
-/* LIKE COMMENT SHARE */
-
-.post-actions {
-  border-top: 1px solid #eee7dd;
-}
-
-.post-actions button {
-  border-radius: 25px;
-  color: #33473a;
-  transition: 0.2s;
-}
-
-.post-actions button:hover {
-  background: #fff0df;
-  color: #ed6817;
-}
-
-.post-actions button.is-liked {
-  color: #ed6817;
-}
-
-.post-actions .like-button.is-liked svg {
-  fill: #ed6817;
-  stroke: #ed6817;
-}
-
-/* COMPOSER */
-
-.composer textarea {
-  background: #fff7ee;
-  border: 1px solid #f1e6d8;
-}
-
-.composer textarea:focus {
-  box-shadow: 0 0 0 2px #ffd1a1;
-}
-
-.photo-picker {
-  background: #fff0df;
-  color: #e65b0b;
-}
-
-/* FRIENDS AND CONTACTS */
-
-.contact-row:hover {
-  background: #fff5e9;
-}
-
-.feed-friend .avatar {
-  border-color: #ffe5cb;
-}
-
-/* COMMENTS */
-
-.comment-item {
-  background: #fff5e9;
-}
-
-.comment-form textarea {
-  background: #fff5e9;
-}
-
-/* CHAT */
-
-.chat-bubble {
-  background: #f0f6ef;
-}
-
-.chat-bubble.mine {
-  background: #ffead5;
-}
-
-.chat-form textarea {
-  background: #fff5e9;
-}
-
-/* PROFILE DETAILS */
-
-.profile-details {
-  background: #fff7ee;
-}
-
-.profile-photo-edit {
-  background: #ffead5;
-  color: #e65b0b;
-}
-
-/* FOOTER */
-
-footer {
-  background: rgba(255,255,255,0.95);
-  color: #65756a;
-  border-top: 1px solid #eee5d9;
-}
-
-/* LINKS */
-
-a,
-.profile-link:hover {
-  color: #e65b0b;
-}
-
-/* FOCUS */
-
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: 2px solid #f06416;
-  outline-offset: 2px;
-}
-
-/* MOBILE */
-
-@media(max-width:700px) {
-
-  .top-center {
-    background: #ffffff;
-    box-shadow: 0 -3px 15px rgba(50,40,20,0.10);
-  }
-
-  .top-tab.active {
-    color: #f06416;
-  }
-
-  .card,
-  .post-card,
-  .side-card {
-    border-radius: 14px;
-  }
-
-}
-  /* ==================================
-   THE POST - SHORT VIDEO EXPERIENCE
-   UI ONLY - OLD FEATURES PRESERVED
-================================== */
-
-body:has(#reelsView.active) {
-  background: #080808;
-}
-
-body:has(#reelsView.active) .app-grid {
-  display: block;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-}
-
-body:has(#reelsView.active) .left-column,
-body:has(#reelsView.active) .right-column {
-  display: none !important;
-}
-
-body:has(#reelsView.active) .center-column {
-  width: 100%;
-  padding: 0;
-}
-
-#reelsView.active {
-  position: fixed;
-  top: 64px;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 4;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
-  background: #080808;
-  overflow-y: auto;
-  padding: 15px 12px 25px;
-}
-
-/* Upload panel */
-
-#reelsView > .card:first-child {
-  width: min(100%, 440px);
-  background: #191919;
-  color: white;
-  border: 1px solid #333;
-  border-radius: 14px;
-  padding: 13px;
-  margin-bottom: 14px;
-  flex-shrink: 0;
-}
-
-#reelsView .section-title {
-  color: white;
-  margin-bottom: 5px;
-}
-
-#reelsView .section-sub,
-#reelsView .profile-note {
-  color: #aaa;
-}
-
-#reelsView textarea {
-  width: 100%;
-  background: #252525;
-  color: white;
-  border: 1px solid #444;
-  border-radius: 9px;
-  padding: 12px;
-}
-
-#reelsView .photo-picker {
-  background: #333;
-  color: white;
-}
-
-#reelsView .composer-bottom {
-  border-color: #333;
-}
-
-/* Vertical scrolling feed */
-
-#reelsList {
-  width: 100%;
-  max-width: 460px;
-  height: calc(100vh - 205px);
-  min-height: 480px;
-
-  overflow-y: auto;
-  overflow-x: hidden;
-
-  scroll-snap-type: y mandatory;
-  scrollbar-width: none;
-}
-
-#reelsList::-webkit-scrollbar {
-  display: none;
-}
-
-/* Individual Reel */
-
-#reelsList .post-card {
-  position: relative;
-
-  width: 100%;
-  height: 100%;
-  min-height: 480px;
-
-  margin: 0 0 18px;
-  padding: 0;
-
-  overflow: hidden;
-  border-radius: 14px;
-  background: #111;
-  color: white;
-
-  border: 1px solid #333;
-  scroll-snap-align: start;
-}
-
-/* Video fills the Reel screen */
-
-#reelsList .post-media-grid {
-  position: absolute;
-  inset: 0;
-
-  display: block;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-}
-
-#reelsList .post-media-item {
-  width: 100%;
-  height: 100%;
-}
-
-#reelsList .post-video,
-#reelsList .shared-image {
-  width: 100%;
-  height: 100%;
-  max-height: none;
-  aspect-ratio: auto;
-  object-fit: contain;
-
-  margin: 0;
-  border-radius: 0;
-  background: #080808;
-}
-
-/* Creator information */
-
-#reelsList .post-head {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 2;
-
-  padding: 15px;
-  color: white;
-
-  background: linear-gradient(
-    to bottom,
-    rgba(0,0,0,.8),
-    transparent
-  );
-}
-
-#reelsList .post-author,
-#reelsList .post-time {
-  color: white;
-}
-
-/* Caption */
-
-#reelsList .post-body {
-  position: absolute;
-  left: 15px;
-  right: 15px;
-  bottom: 75px;
-  z-index: 2;
-
-  color: white;
-  text-shadow: 0 1px 5px #000;
-}
-
-/* Like Comment Share */
-
-#reelsList .post-actions {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 3;
-
-  justify-content: space-around;
-  padding: 13px 8px;
-
-  background: linear-gradient(
-    to top,
-    rgba(0,0,0,.9),
-    transparent
-  );
-
-  border: 0;
-}
-
-#reelsList .post-actions button {
-  color: white;
-  background: transparent;
-}
-
-#reelsList .post-actions button:hover {
-  background: #ffffff20;
-}
-
-#reelsList .post-actions svg {
-  stroke: white;
-}
-
-#reelsList .post-actions .action-count {
-  color: white;
-}
-
-/* Comments */
-
-#reelsList .comments-panel {
-  position: absolute;
-  bottom: 60px;
-  left: 10px;
-  right: 10px;
-  z-index: 5;
-
-  max-height: 45%;
-  overflow-y: auto;
-
-  background: #202020;
-  color: white;
-  border-radius: 12px;
-  padding: 12px;
-}
-
-/* Mobile */
-
-@media(max-width:700px) {
-
-  #reelsView.active {
-    top: 58px;
-    bottom: 58px;
-    padding: 7px;
-  }
-
-  #reelsView > .card:first-child {
-    padding: 10px;
-    margin-bottom: 8px;
-  }
-
-  #reelsList {
-    height: calc(100vh - 235px);
-    min-height: 350px;
-  }
-
-  #reelsList .post-card {
-    border-radius: 10px;
-  }
-
-}
-  /* THE POST - RIGHT SIDE REELS BUTTONS FIX */
-
-#reelsView #reelsList .post-card .post-actions {
-    position: absolute !important;
-
-    top: 50% !important;
-    right: 8px !important;
-    bottom: auto !important;
-    left: auto !important;
-
-    transform: translateY(-50%) !important;
-
-    display: flex !important;
-    flex-direction: column !important;
-
-    align-items: center !important;
-    justify-content: center !important;
-
-    width: 65px !important;
-    height: auto !important;
-
-    gap: 20px !important;
-    padding: 8px 2px !important;
-
-    background: transparent !important;
-    border: none !important;
-
-    z-index: 20 !important;
-}
-
-#reelsView #reelsList .post-card .post-actions button {
-    display: flex !important;
-    flex-direction: column !important;
-
-    align-items: center !important;
-    justify-content: center !important;
-
-    width: 60px !important;
-    min-width: 60px !important;
-    height: auto !important;
-    min-height: 48px !important;
-
-    padding: 4px !important;
-    gap: 5px !important;
-
-    color: white !important;
-    background: transparent !important;
-    border: none !important;
-
-    font-size: 12px !important;
-}
-
-#reelsView #reelsList .post-card .post-actions svg {
-    width: 27px !important;
-    height: 27px !important;
-}
-
-#reelsView #reelsList .post-card .post-actions .action-count {
-    color: white !important;
-}
-  /* PROFILE REEL UPLOADER */
-
-.profile-reel-uploader {
-    width: 100%;
-    margin-bottom: 18px;
-    border-radius: 16px;
-}
-
-.profile-reel-uploader[hidden] {
-    display: none !important;
-}
-
-.profile-reel-uploader textarea {
-    width: 100%;
-    min-height: 85px;
-}
 </style>
 </head>
 <body>
@@ -872,7 +214,10 @@ body:has(#reelsView.active) .center-column {
 <div class="app-grid">
   <aside class="side left-column"><div class="side-card"><button type="button" class="profile-short" id="sideProfileButton" aria-label="Open my profile"><span class="avatar small" id="sideAvatar">P</span><span id="sideName">My profile</span></button><button class="nav-item active" data-view="feedView"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg></span>Home feed</button><button class="nav-item" data-view="reelsView"><span class="nav-icon"><svg class="reel-play-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><path class="reel-play-triangle" d="m10 8 6 4-6 4z"/></svg></span>Reels</button><button class="nav-item" data-view="peopleView"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6 2 0 3.7.6 4.8 1.7M17 11v6m-3-3h6"/></svg></span>Find people</button><button class="nav-item" data-view="friendsView"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.5-5.5 6.5-5.5 2.2 0 4 .7 5.1 2"/><circle cx="17" cy="9" r="2.5"/><path d="M16 15c3.4 0 5.5 1.7 5.5 4"/></svg></span>Friends</button><button class="nav-item" data-view="chatsView"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg></span>Messages</button><button class="nav-item" data-view="savedView"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/></svg></span>Saved posts</button><button class="nav-item" data-view="profileView"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.3 3.2-7 8-7s8 2.7 8 7"/></svg></span>My profile</button></div></aside>
   <main class="center-column">
-    <section class="view active" id="feedView"><section class="stories-section card" id="storiesSection"><div class="stories-heading"><h2>Vibes</h2><span>Vibes disappear after 24 hours</span></div><div class="stories-strip" id="storiesStrip"><button type="button" class="story-create-card" onclick="startCreateStory()"><div class="story-create-photo"><span class="avatar" id="storyOwnAvatar">P</span></div><span class="story-create-plus">+</span><span class="story-create-label">Create vibe</span></button></div><input id="storyMediaInput" type="file" accept="image/*,video/mp4,video/webm" hidden></section><div class="card create-post-card"><div class="composer-heading"><h2>Create post</h2><span>Share a moment with your community</span></div><form id="postForm"><div class="composer"><button type="button" class="avatar" id="composerAvatar" aria-label="Open my profile">P</button><div class="composer-inputs"><div class="composer-text-row"><textarea id="postText" maxlength="500" placeholder="What’s on your mind? Add a photo and write about it…"></textarea><label class="photo-picker icon-picker" title="Add photos or videos" aria-label="Add photos or videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg><input id="postMediaInput" type="file" accept="image/*,video/mp4,video/webm" multiple></label></div><span class="photo-name" id="postMediaName"></span><div class="composer-media-preview" id="postMediaPreview"></div></div></div><div class="composer-bottom"><button class="btn btn-primary" id="postButton" type="submit">Post</button></div></form></div><div class="card feed-friends-card"><div class="feed-friends-head"><h2>Friends</h2><button type="button" onclick="openFindPeople()">Find friends</button></div><div class="feed-friends" id="feedFriends"><div class="empty">Your friends will appear here.</div></div></div><div class="feed-list" id="feedList"><div class="card empty">Loading posts…</div></div></section><section class="view" id="reelsView"><div class="card"><h2 class="section-title">Reels</h2><p class="section-sub">Share a short video with your community.</p><form id="reelForm"><textarea id="reelCaption" maxlength="500" placeholder="Write a caption for your reel"></textarea><label class="photo-picker icon-picker" title="Choose a short video">Choose video<input id="reelVideoInput" type="file" accept="video/mp4,video/webm"></label><span id="reelVideoName" class="photo-name"></span><div class="composer-bottom"><button class="btn btn-primary" type="submit" id="reelButton">Share reel</button></div></form><p class="profile-note">Free Firestore mode: videos must be very small; the page will show the size limit before posting.</p></div><div class="feed-list" id="reelsList"><div class="card empty">Loading reels…</div></div></section><section class="view" id="peopleView"><div class="card"><h2 class="section-title">Find people</h2><p class="section-sub">Search by name and send a friend request.</p><div class="search-wrap"><span class="search-icon">⌕</span><input id="peopleSearch" type="search" placeholder="Search by name or @ID"></div><div id="peopleResults"><div class="empty">Loading people…</div></div></div></section>
+    <section class="view active" id="feedView"><section class="stories-section card" id="storiesSection"><div class="stories-heading"><h2>Vibes</h2><span>Vibes disappear after 24 hours</span></div><div class="stories-strip" id="storiesStrip"><button type="button" class="story-create-card" onclick="startCreateStory()"><div class="story-create-photo"><span class="avatar" id="storyOwnAvatar">P</span></div><span class="story-create-plus">+</span><span class="story-create-label">Create vibe</span></button></div><input id="storyMediaInput" type="file" accept="image/*,video/mp4,video/webm" hidden></section><div class="card create-post-card"><div class="composer-heading"><h2>Create post</h2><span>Share a moment with your community</span></div><form id="postForm"><div class="composer"><button type="button" class="avatar" id="composerAvatar" aria-label="Open my profile">P</button><div class="composer-inputs"><div class="composer-text-row"><textarea id="postText" maxlength="500" placeholder="What’s on your mind? Add a photo and write about it…"></textarea><label class="photo-picker icon-picker" title="Add photos or videos" aria-label="Add photos or videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg><input id="postMediaInput" type="file" accept="image/*,video/mp4,video/webm" multiple></label></div><span class="photo-name" id="postMediaName"></span><div class="composer-media-preview" id="postMediaPreview"></div></div></div><div class="composer-bottom"><button class="btn btn-primary" id="postButton" type="submit">Post</button></div></form></div><div class="card feed-friends-card"><div class="feed-friends-head"><h2>Friends</h2><button type="button" onclick="openFindPeople()">Find friends</button></div><div class="feed-friends" id="feedFriends"><div class="empty">Your friends will appear here.</div></div></div><div class="feed-list" id="feedList"><div class="card empty">Loading posts…</div></div></section><section class="view" id="reelsView">
+  <div class="reels-page-heading"><h2>Reels</h2><span>Discover short videos from your community</span></div>
+  <div class="feed-list reels-list" id="reelsList"><div class="card empty">Loading reels…</div></div>
+</section><section class="view" id="peopleView"><div class="card"><h2 class="section-title">Find people</h2><p class="section-sub">Search by name and send a friend request.</p><div class="search-wrap"><span class="search-icon">⌕</span><input id="peopleSearch" type="search" placeholder="Search by name or @ID"></div><div id="peopleResults"><div class="empty">Loading people…</div></div></div></section>
     <section class="view" id="friendsView"><div class="card"><h2 class="section-title">Friend requests</h2><div id="incomingRequests"><div class="empty">Loading requests…</div></div></div><div class="card"><h2 class="section-title">Your friends</h2><div id="friendsList"><div class="empty">Loading friends…</div></div></div></section>
     <section class="view" id="savedView"><div class="card"><h2 class="section-title">Saved posts</h2><div id="savedPostsList"><div class="empty">Loading saved posts…</div></div></div></section><section class="view" id="profileView">
   <div class="profile-cover profile-cover-large"></div>
@@ -887,7 +232,19 @@ body:has(#reelsView.active) .center-column {
       <form id="profileForm" class="profile-form" hidden><label for="profileName">Name</label><input id="profileName" maxlength="60" required><label for="profilePublicId">THE POST ID</label><div class="id-input profile-id-input"><span class="id-input-prefix">@</span><input id="profilePublicId" maxlength="40" placeholder="Choose your ID" required></div><small>Choose any ID you like after @. Numbers and symbols are optional. Each ID can be used by one account only.</small><label for="profileBio">Bio</label><textarea id="profileBio" maxlength="250" placeholder="Write a little about yourself"></textarea><label for="profileCity">City</label><input id="profileCity" maxlength="100" placeholder="Your city"><label for="profileWork">Work</label><input id="profileWork" maxlength="120" placeholder="Where you work"><label for="profileEducation">Education</label><input id="profileEducation" maxlength="120" placeholder="Where you studied"><label for="profileWebsite">Website</label><input id="profileWebsite" type="url" maxlength="200" placeholder="https://example.com"><label for="profileBirthday">Birthday</label><input id="profileBirthday" type="date"><label for="profileRelationship">Relationship status</label><select id="profileRelationship"><option value="">Choose (optional)</option><option>Single</option><option>In a relationship</option><option>Married</option><option>Prefer not to say</option></select><p class="profile-note">Only add information you’re comfortable sharing. Your profile details are visible to signed-in members.</p><div class="profile-form-actions"><button class="btn btn-primary" id="saveProfileButton" type="submit">Save changes</button><button class="btn btn-muted" type="button" onclick="toggleProfileEdit(false)">Cancel</button></div><div id="profileMessage" class="status-line"></div></form>
     </aside>
     <main class="profile-main-column">
-      <div class="card profile-composer" id="profileComposerCard"><button type="button" class="profile-composer-launch" onclick="openFeedComposer()"><span class="avatar small" id="profileComposerAvatar">P</span><span>What’s on your mind?</span></button><div class="profile-composer-actions"><button type="button" onclick="openFeedPhotoPicker()">▧ Photo/video</button><button type="button" class="reel-action" onclick="openProfileReelComposer()"><svg class="reel-play-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><path class="reel-play-triangle" d="m10 8 6 4-6 4z"/></svg> Reel</button></div></div>
+      <div class="card profile-composer" id="profileComposerCard"><button type="button" class="profile-composer-launch" onclick="openFeedComposer()"><span class="avatar small" id="profileComposerAvatar">P</span><span>What’s on your mind?</span></button><div class="profile-composer-actions"><button type="button" onclick="openFeedPhotoPicker()">▧ Photo/video</button><button type="button" class="reel-action" onclick="openMyReels()"><svg class="reel-play-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><path class="reel-play-triangle" d="m10 8 6 4-6 4z"/></svg> Reel</button></div></div>
+      <div class="card reel-composer-card" id="reelComposerCard" hidden>
+        <div class="profile-post-toolbar"><h2>Create a Reel</h2></div>
+        <form id="reelForm" class="reel-upload-form">
+          <textarea id="reelCaption" maxlength="500" placeholder="Write a caption for your Reel"></textarea>
+          <label class="reel-file-picker">＋ Choose video
+            <input id="reelVideoInput" type="file" accept="video/mp4,video/webm">
+          </label>
+          <span id="reelVideoName" class="photo-name"></span>
+          <div class="composer-bottom"><button class="btn btn-primary" type="submit" id="reelButton">Share Reel</button></div>
+          <p class="profile-note">Current Firebase setup stores video data inside Firestore, so only small videos within the existing size limit can be uploaded.</p>
+        </form>
+      </div>
       <div class="card profile-post-panel" id="ownProfilePostPanel"><div class="profile-post-toolbar"><h2 id="ownProfileSectionTitle">Posts</h2><div class="profile-toolbar-actions"><button type="button" class="btn btn-light" onclick="toggleOwnProfileFilters()">☷ Filters</button><button type="button" class="btn btn-light" id="managePostsButton" onclick="toggleManageProfilePosts()">⚙ Manage posts</button></div></div><div class="profile-filter-row" id="ownProfileFilters" hidden><button type="button" class="active" onclick="filterOwnProfilePosts('all')">All</button><button type="button" onclick="filterOwnProfilePosts('photos')">Photos</button><button type="button" onclick="filterOwnProfilePosts('videos')">Videos</button></div><div class="profile-view-switch"><button type="button" class="active" data-post-layout="list" onclick="setProfilePostLayout('list')">☰ List view</button><button type="button" data-post-layout="grid" onclick="setProfilePostLayout('grid')">▦ Grid view</button></div><div id="myPosts" class="profile-post-list"><div class="empty">Your posts will appear here.</div></div></div>
       <div class="card profile-extra-panel" id="ownProfileExtraPanel" hidden></div>
     </main>
@@ -1064,6 +421,7 @@ function renderOwnProfileTab() {
   panel.hidden = false;
   extra.hidden = true;
   composer.hidden = ownProfileTab !== "all";
+  $("reelComposerCard").hidden = ownProfileTab !== "reels";
   document.querySelectorAll("[data-own-tab]").forEach(button => button.classList.toggle("active", button.dataset.ownTab === ownProfileTab));
   $("ownProfileFilters").hidden = ownProfileTab !== "all" || $("ownProfileFilters").dataset.open !== "true";
   const titles = {all:"Posts", reels:"Reels", photos:"Photos", dashboard:"Dashboard", friends:"Friends", about:"About", more:"More about this profile"};
@@ -1102,6 +460,7 @@ function renderPublicProfileActions(){if(!publicProfileData)return;const uid=pub
 function renderPublicProfileTab(){const panel=$("publicProfilePosts"),extra=$("publicProfileExtraPanel");document.querySelectorAll("[data-public-tab]").forEach(button=>button.classList.toggle("active",button.dataset.publicTab===publicProfileTab));$("publicProfileSectionTitle").textContent=publicProfileTab==="reels"?"Reels":publicProfileTab==="photos"?"Photos":publicProfileTab==="friends"?"Your connection":publicProfileTab==="about"?"About":publicProfileTab==="more"?"More about":"Posts";panel.classList.toggle("grid",publicProfileLayout==="grid");document.querySelectorAll("[data-public-layout]").forEach(button=>button.classList.toggle("active",button.dataset.publicLayout===publicProfileLayout));if(["friends","about","more"].includes(publicProfileTab)){panel.hidden=true;extra.hidden=false;if(publicProfileTab==="friends"){renderPublicProfileActions();extra.innerHTML='<h2>Your connection</h2><p>Friend status with '+esc(publicProfileData?.displayName||"this person")+'.</p><div class="profile-public-tab-actions">'+$("publicProfileActions").innerHTML+'</div>'}else if(publicProfileTab==="about"){extra.innerHTML='<h2>About</h2>'+$("publicProfileDetails").innerHTML}else{extra.innerHTML='<h2>More</h2><p>THE POST ID: '+esc(publicProfileData?.publicId?"@"+publicProfileData.publicId:"Not set")+'</p><p>Profile details shared by this member are shown in About.</p>'}return}panel.hidden=false;extra.hidden=true;const rows=publicProfilePostsCache.filter(post=>profilePostMatches(post,publicProfileTab,"all"));panel.innerHTML=rows.length?rows.map(renderPost).join(""):'<div class="empty">'+(publicProfileTab==="reels"?"No Reels shared yet.":publicProfileTab==="photos"?"No photo posts yet.":"No posts shared yet.")+'</div>';syncLikeButtons(rows);syncPostCounts(rows)}
 window.showPublicProfileTab=function(tab){publicProfileTab=tab;renderPublicProfileTab()};window.setPublicProfileLayout=function(layout){publicProfileLayout=layout;renderPublicProfileTab()};
 window.openMyProfile=function(){switchView("profileView")};
+window.openMyReels=function(){switchView("profileView");showOwnProfileTab("reels")};
 window.goBackFromPublicProfile=function(){switchView(window.publicProfileReturnView||"feedView")};
 window.openPublicProfile=async function(uid){if(!uid)return;if(uid===currentUser?.uid){window.openMyProfile();return}window.publicProfileReturnView=document.querySelector(".view.active")?.id||"feedView";publicProfileData=null;publicProfilePostsCache=[];switchView("publicProfileView");$("publicProfileName").textContent="Loading profile…";$("publicProfileId").textContent="";$("publicProfileDetails").innerHTML="";$("publicProfilePosts").innerHTML='<div class="empty">Loading posts…</div>';try{const snap=await getDoc(doc(db,"users",uid));if(!snap.exists())throw new Error("This profile is no longer available.");const person=snap.data();publicProfileData={...person,uid};const name=person.displayName||"THE POST user",photo=person.photoURL||"";$("publicProfileName").textContent=name;$("publicProfileId").textContent=person.publicId?"@"+person.publicId:"";$("publicProfileAvatar").innerHTML=photo?'<img src="'+esc(photo)+'" alt="">':esc(name.charAt(0).toUpperCase());const details=[["THE POST ID",person.publicId?"@"+person.publicId:""],["Bio",person.bio],["City",person.city],["Work",person.work],["Education",person.education],["Website",person.website],["Birthday",person.birthday],["Relationship status",person.relationship]].filter(([,value])=>String(value||"").trim());$("publicProfileDetails").innerHTML="<h3>About</h3>"+(details.length?details.map(([label,value])=>'<div class="profile-info-row"><strong>'+esc(label)+':</strong> '+esc(value)+'</div>').join(""):'<div class="profile-info-row">No profile details shared yet.</div>');const postSnap=await getDocs(query(collection(db,"posts"),where("authorId","==",uid),limit(60))),posts=postSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));publicProfilePostsCache=posts;renderPublicProfileTab();await syncLikeButtons(posts);syncPostCounts(posts)}catch(error){$("publicProfileName").textContent="Profile unavailable";$("publicProfilePosts").innerHTML='<div class="notice">'+esc(error.message)+'</div>'}};
 window.openFindPeople=function(){switchView("peopleView")};
@@ -1418,7 +777,30 @@ function showStoryAtIndex(){const story=storyQueue[storyIndex];if(!story)return 
 window.stepStory=function(delta){const next=storyIndex+delta;if(next<0||next>=storyQueue.length){closeStoryViewer();return}storyIndex=next;showStoryAtIndex()};
 window.closeStoryViewer=function(){$("storyViewer").hidden=true;$("storyViewerMedia").replaceChildren();document.body.style.overflow=""};
 window.deleteCurrentStory=async function(){const story=storyQueue[storyIndex];if(!story||story.authorId!==currentUser?.uid)return;if(!confirm("Delete this vibe? This cannot be undone."))return;try{await deleteDoc(doc(db,"stories",story.id));if(storyQueue.length>1){storyQueue.splice(storyIndex,1);storyIndex=Math.min(storyIndex,storyQueue.length-1);showStoryAtIndex()}else closeStoryViewer();showToast("Vibe deleted.")}catch(error){showToast("Could not delete vibe: "+error.message)}};function startFeed(){if(feedUnsubscribe)feedUnsubscribe();if(storiesUnsubscribe)storiesUnsubscribe();if(ownPostsUnsubscribe)ownPostsUnsubscribe();const q=query(collection(db,"posts"),orderBy("createdAt","desc"),limit(60));feedUnsubscribe=onSnapshot(q,async snap=>{const posts=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.kind!=="reel");$("feedList").innerHTML=posts.length?posts.slice(0,40).map(renderPost).join(""):'<div class="card empty">No posts yet. Be the first to share something.</div>';const linkedPostId=new URLSearchParams(location.search).get("post");if(linkedPostId)setTimeout(()=>document.getElementById("post-"+linkedPostId)?.scrollIntoView({behavior:"smooth",block:"center"}),80);await syncLikeButtons(posts.slice(0,40));syncPostCounts(posts.slice(0,40))},error=>{$("feedList").innerHTML='<div class="card notice">Could not load posts: '+esc(error.message)+'</div>'});const mineQuery=query(collection(db,"posts"),where("authorId","==",currentUser.uid),limit(100));ownPostsUnsubscribe=onSnapshot(mineQuery,snap=>{ownProfilePostsCache=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));paintProfileCounts();renderOwnProfileTab()},error=>{$("myPosts").innerHTML='<div class="notice">Could not load your posts: '+esc(error.message)+'</div>'})}
-function startReels(){if(reelUnsubscribe)reelUnsubscribe();const q=query(collection(db,"posts"),orderBy("createdAt","desc"),limit(60));reelUnsubscribe=onSnapshot(q,async snap=>{const reels=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.kind==="reel");$("reelsList").innerHTML=reels.length?reels.map(renderPost).join(""):'<div class="card empty">No Reels yet. Share the first one.</div>';await syncLikeButtons(reels);syncPostCounts(reels)},error=>{$("reelsList").innerHTML='<div class="card notice">Could not load Reels: '+esc(error.message)+'</div>'})}
+let reelsPlaybackObserver=null;
+function setupReelPlayback(){
+  if(reelsPlaybackObserver)reelsPlaybackObserver.disconnect();
+  const videos=[...document.querySelectorAll("#reelsList .reel-video")];
+  if(!("IntersectionObserver" in window)){
+    videos.forEach(video=>{video.play().catch(()=>{});});
+    return;
+  }
+  reelsPlaybackObserver=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      const video=entry.target;
+      if(entry.isIntersecting && entry.intersectionRatio>=0.65){
+        document.querySelectorAll("#reelsList .reel-video").forEach(other=>{if(other!==video)other.pause();});
+        video.play().catch(()=>{});
+      }else video.pause();
+    });
+  },{threshold:[0,0.25,0.65,1]});
+  videos.forEach(video=>reelsPlaybackObserver.observe(video));
+}
+window.toggleReelPlayback=function(event,video){
+  event?.stopPropagation();
+  if(video.paused)video.play().catch(()=>{});else video.pause();
+};
+function startReels(){if(reelUnsubscribe)reelUnsubscribe();const q=query(collection(db,"posts"),orderBy("createdAt","desc"),limit(60));reelUnsubscribe=onSnapshot(q,async snap=>{const reels=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.kind==="reel");$("reelsList").innerHTML=reels.length?reels.map(renderPost).join(""):'<div class="card empty">No Reels yet. Share the first one.</div>';await syncLikeButtons(reels);syncPostCounts(reels);setupReelPlayback()},error=>{$("reelsList").innerHTML='<div class="card notice">Could not load Reels: '+esc(error.message)+'</div>'})}
 function renderPost(post){
   const date=post.createdAt?.toDate?post.createdAt.toDate():null;
   const when=date?date.toLocaleString():"Just now";
@@ -1438,6 +820,23 @@ function renderPost(post){
     '<button type="button" aria-label="Comment" title="Comment" onclick="toggleComments(&quot;'+esc(post.id)+'&quot;)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg><span>Comment</span></button>'+
     '<button type="button" aria-label="Share" title="Share" onclick="sharePost(&quot;'+esc(post.id)+'&quot;)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4"/></svg><span>Share</span><span class="action-count" data-post-id="'+esc(post.id)+'" data-action-count="shares">0</span></button></div>';
   const comments='<div class="comments-panel" data-comments-panel="'+esc(post.id)+'" hidden><div data-comments-list="'+esc(post.id)+'"><div class="empty">Open comments to load them.</div></div><form class="comment-form" onsubmit="addComment(event, &quot;'+esc(post.id)+'&quot;)"><textarea maxlength="300" placeholder="Write a comment..." required></textarea><button class="btn btn-primary" type="submit">Send</button></form></div>';
+  if(post.kind==="reel"){
+    const video=items.find(item=>item.type==="video");
+    const reelVideo=video?'<video class="reel-video" playsinline muted loop preload="metadata" src="'+esc(video.data)+'" onclick="toggleReelPlayback(event,this)"></video>':'<div class="reel-video-missing">Video unavailable</div>';
+    const creatorPhoto=post.authorId===currentUser?.uid?(profileData.photoURL||""):"";
+    const creatorAvatar=avatarHtml(post.authorName,creatorPhoto,"small");
+    const creator=(post.authorId?profileLink(post.authorId,post.authorName||"THE POST user"):esc(post.authorName||"THE POST user"));
+    const handle=post.authorPublicId?(post.authorId?profileLink(post.authorId,"@"+post.authorPublicId):"@"+esc(post.authorPublicId)):"";
+    const reelActions='<div class="reel-action-rail">'+
+      '<button type="button" class="reel-rail-button like-button" data-post-id="'+esc(post.id)+'" aria-label="Like" aria-pressed="false" onclick="toggleLike(&quot;'+esc(post.id)+'&quot;)"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg><span class="action-count" data-post-id="'+esc(post.id)+'" data-action-count="likes">0</span></button>'+
+      '<button type="button" class="reel-rail-button" aria-label="Comment" onclick="toggleComments(&quot;'+esc(post.id)+'&quot;)"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg><span>Comment</span></button>'+
+      '<button type="button" class="reel-rail-button" aria-label="Save" onclick="toggleSavePost(event,&quot;'+esc(post.id)+'&quot;)"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/></svg><span>Save</span></button>'+
+      '<button type="button" class="reel-rail-button" aria-label="Share" onclick="sharePost(&quot;'+esc(post.id)+'&quot;)"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4"/></svg><span>Share</span><span class="action-count" data-post-id="'+esc(post.id)+'" data-action-count="shares">0</span></button>'+
+      '<button type="button" class="reel-rail-button reel-more" aria-label="More options" onclick="togglePostMenu(event,&quot;'+esc(post.id)+'&quot;)">⋯<span>More</span></button></div>';
+    const reelHeader='<div class="reel-topbar"><span>THE POST · REELS</span>'+postMenu+'</div>';
+    const reelInfo='<div class="reel-bottom-info"><div class="reel-creator-row">'+creatorAvatar+'<div class="reel-creator-text"><div class="reel-creator-name">'+creator+'</div><div class="reel-creator-handle">'+handle+'</div></div>'+(isOwner?'':'<button class="reel-follow-placeholder" type="button" onclick="showToast(\'Follow feature will be added with its own secure Firebase rules.\')">Follow</button>')+'</div>'+(post.body?'<div class="reel-caption">'+esc(post.body)+'</div>':'')+'</div>';
+    return '<article class="reel-card" id="post-'+esc(post.id)+'" data-reel-card>'+reelVideo+ '<div class="reel-gradient"></div>'+reelHeader+reelActions+reelInfo+comments+'</article>';
+  }
   return '<article class="card post-card" id="post-'+esc(post.id)+'">'+header+(post.body?'<div class="post-body">'+esc(post.body)+'</div>':'')+media+actions+comments+'</article>';
 }
 function savedPostKey(){return "thepost:saved:"+(currentUser?.uid||"guest")}
@@ -1585,169 +984,6 @@ async function initializeProfile(user){const userRef=doc(db,"users",user.uid);le
 function paintProfile(){const name=profileData.displayName||currentUser?.displayName||"My profile",photo=profileData.photoURL||currentUser?.photoURL||"",avatar=photo?'<img src="'+esc(photo)+'" alt="">':esc(name.charAt(0).toUpperCase());$("sideName").textContent=name;["topAvatar","sideAvatar","composerAvatar","profileAvatar","profileComposerAvatar"].forEach(id=>{if($(id))$(id).innerHTML=avatar});$("profileDisplayName").textContent=name;$("profileEmail").textContent=profileData.publicId?"@"+profileData.publicId:"";const details=[["THE POST ID",profileData.publicId?"@"+profileData.publicId:""],["Bio",profileData.bio],["City",profileData.city],["Work",profileData.work],["Education",profileData.education],["Website",profileData.website],["Birthday",profileData.birthday],["Relationship status",profileData.relationship]].filter(([,value])=>String(value||"").trim());$("profileDetails").innerHTML="<h3>About</h3>"+(details.length?details.map(([label,value])=>'<div class="profile-info-row"><strong>'+esc(label)+':</strong> '+esc(value)+'</div>').join(""):'<div class="profile-info-row">Add some details about yourself.</div>');paintProfileCounts();renderOwnProfileTab()}
 onAuthStateChanged(auth,async user=>{currentUser=user;if(user){$("siteHeader").style.display="none";$("home").style.display="none";$("features").style.display="none";$("auth").style.display="none";$("siteFooter").style.display="none";$("socialApp").style.display="block";try{await initializeProfile(user);startFeed();startStories();startRequestsListener();await refreshFriendLists();switchView("feedView");loadPeople("")}catch(error){showToast("Could not load your profile: "+error.message)}}else{$("socialApp").style.display="none";$("siteHeader").style.display="flex";$("home").style.display="block";$("features").style.display="grid";$("auth").style.display="none";$("siteFooter").style.display="block";if(feedUnsubscribe)feedUnsubscribe();if(storiesUnsubscribe)storiesUnsubscribe();if(ownPostsUnsubscribe)ownPostsUnsubscribe();if(requestsUnsubscribe)requestsUnsubscribe();feedUnsubscribe=null;ownPostsUnsubscribe=null;requestsUnsubscribe=null;for(const unsubscribe of commentUnsubs.values())unsubscribe();commentUnsubs.clear();for(const unsubscribe of countUnsubs.values())unsubscribe();countUnsubs.clear();currentUser=null}});
 window.logout=async()=>{try{await signOut(auth)}catch(error){showToast(error.message)}};
-/* THE POST - REELS AUTO PLAY */
-
-const reelsHost = document.getElementById("reelsList");
-
-if (reelsHost && "IntersectionObserver" in window) {
-
-  const reelVideoObserver = new IntersectionObserver(entries => {
-
-    entries.forEach(entry => {
-
-      const video = entry.target;
-
-      if (entry.isIntersecting) {
-
-        video.muted = true;
-        video.loop = true;
-        video.playsInline = true;
-
-        video.play().catch(() => {});
-
-      } else {
-
-        video.pause();
-
-      }
-
-    });
-
-  }, {
-    root: reelsHost,
-    threshold: 0.65
-  });
-
-  const observeReelVideos = () => {
-
-    reelsHost.querySelectorAll("video.post-video").forEach(video => {
-
-      if (video.dataset.reelObserved === "true") return;
-
-      video.dataset.reelObserved = "true";
-      reelVideoObserver.observe(video);
-
-    });
-
-  };
-
-  const reelMutationObserver = new MutationObserver(observeReelVideos);
-
-  reelMutationObserver.observe(reelsHost, {
-    childList: true,
-    subtree: true
-  });
-
-  observeReelVideos();
-
-}
-  /* THE POST - REELS SAVE BUTTON */
-
-const reelsSaveObserver = new MutationObserver(() => {
-
-  document.querySelectorAll("#reelsList .post-card").forEach(card => {
-
-    const actions = card.querySelector(".post-actions");
-
-    if (!actions || actions.querySelector(".reel-save-button")) return;
-
-    const postId = card.id.replace("post-", "");
-
-    const saveButton = document.createElement("button");
-
-    saveButton.type = "button";
-    saveButton.className = "reel-save-button";
-
-    saveButton.innerHTML = `
-      <svg viewBox="0 0 24 24">
-        <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/>
-      </svg>
-      <span>Save</span>
-    `;
-
-    saveButton.onclick = event => {
-      toggleSavePost(event, postId);
-    };
-
-    actions.appendChild(saveButton);
-
-  });
-
-});
-
-const reelsSaveHost = document.getElementById("reelsList");
-
-if (reelsSaveHost) {
-  reelsSaveObserver.observe(reelsSaveHost, {
-    childList: true,
-    subtree: true
-  });
-}
-  /* =====================================
-   THE POST - PROFILE REEL UPLOAD
-   Move existing uploader to Profile
-   Preserve existing Firebase function
-===================================== */
-
-const reelUploadCard = document.querySelector(
-    "#reelsView > .card:first-child"
-);
-
-const profileMain = document.querySelector(
-    "#profileView .profile-main-column"
-);
-
-const profileComposer = document.getElementById(
-    "profileComposerCard"
-);
-
-// Move the existing Reel upload form into Profile
-if (reelUploadCard && profileMain && profileComposer) {
-
-    reelUploadCard.classList.add("profile-reel-uploader");
-
-    profileComposer.insertAdjacentElement(
-        "afterend",
-        reelUploadCard
-    );
-
-    reelUploadCard.hidden = true;
-}
-
-// Show uploader only inside Profile > Reels
-const originalRenderOwnProfileTab = renderOwnProfileTab;
-
-renderOwnProfileTab = function () {
-
-    originalRenderOwnProfileTab();
-
-    if (reelUploadCard) {
-        reelUploadCard.hidden = ownProfileTab !== "reels";
-    }
-
-};
-
-// Open Profile Reel uploader
-window.openProfileReelComposer = function () {
-
-    switchView("profileView");
-
-    ownProfileTab = "reels";
-
-    renderOwnProfileTab();
-
-    if (reelUploadCard) {
-        reelUploadCard.hidden = false;
-
-        setTimeout(() => {
-            reelUploadCard.scrollIntoView({
-                behavior: "smooth",
-                block: "center"
-            });
-        }, 200);
-    }
-
-};
 </script>
 </body>
 </html>
