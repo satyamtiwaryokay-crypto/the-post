@@ -780,6 +780,66 @@ body:has(#reelsView.active) .center-column {
   }
 
 }
+  /* THE POST - RIGHT SIDE REELS BUTTONS FIX */
+
+#reelsView #reelsList .post-card .post-actions {
+    position: absolute !important;
+
+    top: 50% !important;
+    right: 8px !important;
+    bottom: auto !important;
+    left: auto !important;
+
+    transform: translateY(-50%) !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 65px !important;
+    height: auto !important;
+
+    gap: 20px !important;
+    padding: 8px 2px !important;
+
+    background: transparent !important;
+    border: none !important;
+
+    z-index: 20 !important;
+}
+
+#reelsView #reelsList .post-card .post-actions button {
+    display: flex !important;
+    flex-direction: column !important;
+
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 60px !important;
+    min-width: 60px !important;
+    height: auto !important;
+    min-height: 48px !important;
+
+    padding: 4px !important;
+    gap: 5px !important;
+
+    color: white !important;
+    background: transparent !important;
+    border: none !important;
+
+    font-size: 12px !important;
+}
+
+#reelsView #reelsList .post-card .post-actions svg {
+    width: 27px !important;
+    height: 27px !important;
+}
+
+#reelsView #reelsList .post-card .post-actions .action-count {
+    color: white !important;
+}
 </style>
 </head>
 <body>
