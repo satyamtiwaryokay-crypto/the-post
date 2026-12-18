@@ -1565,6 +1565,48 @@ if (reelsHost && "IntersectionObserver" in window) {
   observeReelVideos();
 
 }
+  /* THE POST - REELS SAVE BUTTON */
+
+const reelsSaveObserver = new MutationObserver(() => {
+
+  document.querySelectorAll("#reelsList .post-card").forEach(card => {
+
+    const actions = card.querySelector(".post-actions");
+
+    if (!actions || actions.querySelector(".reel-save-button")) return;
+
+    const postId = card.id.replace("post-", "");
+
+    const saveButton = document.createElement("button");
+
+    saveButton.type = "button";
+    saveButton.className = "reel-save-button";
+
+    saveButton.innerHTML = `
+      <svg viewBox="0 0 24 24">
+        <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/>
+      </svg>
+      <span>Save</span>
+    `;
+
+    saveButton.onclick = event => {
+      toggleSavePost(event, postId);
+    };
+
+    actions.appendChild(saveButton);
+
+  });
+
+});
+
+const reelsSaveHost = document.getElementById("reelsList");
+
+if (reelsSaveHost) {
+  reelsSaveObserver.observe(reelsSaveHost, {
+    childList: true,
+    subtree: true
+  });
+}
 </script>
 </body>
 </html>
