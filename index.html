@@ -168,6 +168,346 @@ footer{text-align:center;padding:15px;color:#8791a2;background:#fff;margin-top:1
         gap: 6px;
     }
 }
+  /* =====================================
+   THE POST - INDIAN TRICOLOUR THEME
+   DESIGN ONLY - NO FEATURE CHANGES
+===================================== */
+
+:root {
+  --blue: #f06416;
+  --blue-dark: #d94c08;
+
+  --accent: #138044;
+  --accent-dark: #086334;
+
+  --bg: #fffaf2;
+  --text: #202b25;
+  --muted: #74766f;
+  --line: #eee6da;
+  --white: #ffffff;
+
+  --green: #168044;
+
+  --shadow: 0 5px 22px rgba(85, 65, 35, 0.09);
+}
+
+/* MAIN BACKGROUND */
+
+body {
+  background:
+    radial-gradient(circle at 0% 18%, #ffdfbd 0, transparent 23%),
+    radial-gradient(circle at 100% 40%, #d9efd9 0, transparent 24%),
+    linear-gradient(135deg, #fffdf9, #fff7eb);
+
+  color: var(--text);
+}
+
+/* DECORATIVE BACKGROUND WAVES */
+
+body::before {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 145px;
+  pointer-events: none;
+  z-index: -1;
+
+  background:
+    linear-gradient(
+      170deg,
+      transparent 35%,
+      #ffad52 36%,
+      #ffad52 43%,
+      transparent 44%
+    ),
+    linear-gradient(
+      190deg,
+      transparent 55%,
+      #ffffff 56%,
+      #ffffff 65%,
+      #168044 66%,
+      #168044 76%,
+      transparent 77%
+    );
+}
+
+/* HEADER */
+
+.site-header,
+.topbar {
+  background: rgba(255,255,255,0.96);
+  box-shadow: 0 3px 15px rgba(50,40,20,0.09);
+  border-bottom: 1px solid #f4e7d6;
+}
+
+/* BRAND */
+
+.brand,
+.top-brand {
+  color: #f06416;
+}
+
+.top-brand {
+  font-weight: 900;
+}
+
+/* BUTTONS */
+
+.btn-primary {
+  background: linear-gradient(135deg, #ff8b24, #ed590b);
+  color: #fff;
+  border-radius: 25px;
+  box-shadow: 0 3px 10px #f0641630;
+}
+
+.btn-primary:hover {
+  background: #d94c08;
+}
+
+.btn-light {
+  background: #fff0df;
+  color: #e65b0b;
+}
+
+.btn-muted {
+  background: #edf4ed;
+  color: #17643a;
+}
+
+/* SEARCH */
+
+.search-wrap input {
+  background: #fff4e8;
+  border: 1px solid #f5e5d3;
+  color: #24352b;
+}
+
+.search-wrap input:focus {
+  box-shadow: 0 0 0 2px #ffca91;
+}
+
+/* TOP NAVIGATION */
+
+.top-tab {
+  color: #345343;
+}
+
+.top-tab:hover {
+  background: #fff5e9;
+  color: #ed6817;
+}
+
+.top-tab.active {
+  color: #f06416;
+  border-color: #f06416;
+}
+
+/* CARDS */
+
+.side-card,
+.card,
+.feature,
+.auth {
+  background: #ffffff;
+  border: 1px solid #f1e9df;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+/* LEFT MENU */
+
+.nav-item {
+  color: #26372d;
+  border-radius: 25px;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  background: linear-gradient(90deg, #ffe2c1, #fff2e3);
+  color: #e95c0b;
+}
+
+/* NAVIGATION ICONS */
+
+.nav-item:nth-child(odd) .nav-icon {
+  color: #168044;
+}
+
+.nav-item:nth-child(even) .nav-icon {
+  color: #ed6817;
+}
+
+/* PROFILE */
+
+.profile-short {
+  border-bottom: 1px solid #eee5d9;
+}
+
+.avatar {
+  background: #fff0df;
+  color: #e65b0b;
+}
+
+.profile-cover {
+  background: linear-gradient(
+    120deg,
+    #ffbd77,
+    #ffffff,
+    #a9d9b4
+  );
+}
+
+/* FEED */
+
+.post-card {
+  border-radius: 18px;
+  margin-bottom: 17px;
+  background: #ffffff;
+  box-shadow: 0 5px 20px rgba(65,50,30,0.08);
+}
+
+.post-body {
+  color: #28362e;
+}
+
+.post-time {
+  color: #85847e;
+}
+
+/* LIKE COMMENT SHARE */
+
+.post-actions {
+  border-top: 1px solid #eee7dd;
+}
+
+.post-actions button {
+  border-radius: 25px;
+  color: #33473a;
+  transition: 0.2s;
+}
+
+.post-actions button:hover {
+  background: #fff0df;
+  color: #ed6817;
+}
+
+.post-actions button.is-liked {
+  color: #ed6817;
+}
+
+.post-actions .like-button.is-liked svg {
+  fill: #ed6817;
+  stroke: #ed6817;
+}
+
+/* COMPOSER */
+
+.composer textarea {
+  background: #fff7ee;
+  border: 1px solid #f1e6d8;
+}
+
+.composer textarea:focus {
+  box-shadow: 0 0 0 2px #ffd1a1;
+}
+
+.photo-picker {
+  background: #fff0df;
+  color: #e65b0b;
+}
+
+/* FRIENDS AND CONTACTS */
+
+.contact-row:hover {
+  background: #fff5e9;
+}
+
+.feed-friend .avatar {
+  border-color: #ffe5cb;
+}
+
+/* COMMENTS */
+
+.comment-item {
+  background: #fff5e9;
+}
+
+.comment-form textarea {
+  background: #fff5e9;
+}
+
+/* CHAT */
+
+.chat-bubble {
+  background: #f0f6ef;
+}
+
+.chat-bubble.mine {
+  background: #ffead5;
+}
+
+.chat-form textarea {
+  background: #fff5e9;
+}
+
+/* PROFILE DETAILS */
+
+.profile-details {
+  background: #fff7ee;
+}
+
+.profile-photo-edit {
+  background: #ffead5;
+  color: #e65b0b;
+}
+
+/* FOOTER */
+
+footer {
+  background: rgba(255,255,255,0.95);
+  color: #65756a;
+  border-top: 1px solid #eee5d9;
+}
+
+/* LINKS */
+
+a,
+.profile-link:hover {
+  color: #e65b0b;
+}
+
+/* FOCUS */
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #f06416;
+  outline-offset: 2px;
+}
+
+/* MOBILE */
+
+@media(max-width:700px) {
+
+  .top-center {
+    background: #ffffff;
+    box-shadow: 0 -3px 15px rgba(50,40,20,0.10);
+  }
+
+  .top-tab.active {
+    color: #f06416;
+  }
+
+  .card,
+  .post-card,
+  .side-card {
+    border-radius: 14px;
+  }
+
+}
 </style>
 </head>
 <body>
