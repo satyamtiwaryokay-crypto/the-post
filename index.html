@@ -508,6 +508,278 @@ select:focus-visible {
   }
 
 }
+  /* ==================================
+   THE POST - SHORT VIDEO EXPERIENCE
+   UI ONLY - OLD FEATURES PRESERVED
+================================== */
+
+body:has(#reelsView.active) {
+  background: #080808;
+}
+
+body:has(#reelsView.active) .app-grid {
+  display: block;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+body:has(#reelsView.active) .left-column,
+body:has(#reelsView.active) .right-column {
+  display: none !important;
+}
+
+body:has(#reelsView.active) .center-column {
+  width: 100%;
+  padding: 0;
+}
+
+#reelsView.active {
+  position: fixed;
+  top: 64px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  background: #080808;
+  overflow-y: auto;
+  padding: 15px 12px 25px;
+}
+
+/* Upload panel */
+
+#reelsView > .card:first-child {
+  width: min(100%, 440px);
+  background: #191919;
+  color: white;
+  border: 1px solid #333;
+  border-radius: 14px;
+  padding: 13px;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+#reelsView .section-title {
+  color: white;
+  margin-bottom: 5px;
+}
+
+#reelsView .section-sub,
+#reelsView .profile-note {
+  color: #aaa;
+}
+
+#reelsView textarea {
+  width: 100%;
+  background: #252525;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 9px;
+  padding: 12px;
+}
+
+#reelsView .photo-picker {
+  background: #333;
+  color: white;
+}
+
+#reelsView .composer-bottom {
+  border-color: #333;
+}
+
+/* Vertical scrolling feed */
+
+#reelsList {
+  width: 100%;
+  max-width: 460px;
+  height: calc(100vh - 205px);
+  min-height: 480px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+#reelsList::-webkit-scrollbar {
+  display: none;
+}
+
+/* Individual Reel */
+
+#reelsList .post-card {
+  position: relative;
+
+  width: 100%;
+  height: 100%;
+  min-height: 480px;
+
+  margin: 0 0 18px;
+  padding: 0;
+
+  overflow: hidden;
+  border-radius: 14px;
+  background: #111;
+  color: white;
+
+  border: 1px solid #333;
+  scroll-snap-align: start;
+}
+
+/* Video fills the Reel screen */
+
+#reelsList .post-media-grid {
+  position: absolute;
+  inset: 0;
+
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+#reelsList .post-media-item {
+  width: 100%;
+  height: 100%;
+}
+
+#reelsList .post-video,
+#reelsList .shared-image {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+
+  margin: 0;
+  border-radius: 0;
+  background: #080808;
+}
+
+/* Creator information */
+
+#reelsList .post-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+
+  padding: 15px;
+  color: white;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(0,0,0,.8),
+    transparent
+  );
+}
+
+#reelsList .post-author,
+#reelsList .post-time {
+  color: white;
+}
+
+/* Caption */
+
+#reelsList .post-body {
+  position: absolute;
+  left: 15px;
+  right: 15px;
+  bottom: 75px;
+  z-index: 2;
+
+  color: white;
+  text-shadow: 0 1px 5px #000;
+}
+
+/* Like Comment Share */
+
+#reelsList .post-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+
+  justify-content: space-around;
+  padding: 13px 8px;
+
+  background: linear-gradient(
+    to top,
+    rgba(0,0,0,.9),
+    transparent
+  );
+
+  border: 0;
+}
+
+#reelsList .post-actions button {
+  color: white;
+  background: transparent;
+}
+
+#reelsList .post-actions button:hover {
+  background: #ffffff20;
+}
+
+#reelsList .post-actions svg {
+  stroke: white;
+}
+
+#reelsList .post-actions .action-count {
+  color: white;
+}
+
+/* Comments */
+
+#reelsList .comments-panel {
+  position: absolute;
+  bottom: 60px;
+  left: 10px;
+  right: 10px;
+  z-index: 5;
+
+  max-height: 45%;
+  overflow-y: auto;
+
+  background: #202020;
+  color: white;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+/* Mobile */
+
+@media(max-width:700px) {
+
+  #reelsView.active {
+    top: 58px;
+    bottom: 58px;
+    padding: 7px;
+  }
+
+  #reelsView > .card:first-child {
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+
+  #reelsList {
+    height: calc(100vh - 235px);
+    min-height: 350px;
+  }
+
+  #reelsList .post-card {
+    border-radius: 10px;
+  }
+
+}
 </style>
 </head>
 <body>
@@ -1237,6 +1509,62 @@ async function initializeProfile(user){const userRef=doc(db,"users",user.uid);le
 function paintProfile(){const name=profileData.displayName||currentUser?.displayName||"My profile",photo=profileData.photoURL||currentUser?.photoURL||"",avatar=photo?'<img src="'+esc(photo)+'" alt="">':esc(name.charAt(0).toUpperCase());$("sideName").textContent=name;["topAvatar","sideAvatar","composerAvatar","profileAvatar","profileComposerAvatar"].forEach(id=>{if($(id))$(id).innerHTML=avatar});$("profileDisplayName").textContent=name;$("profileEmail").textContent=profileData.publicId?"@"+profileData.publicId:"";const details=[["THE POST ID",profileData.publicId?"@"+profileData.publicId:""],["Bio",profileData.bio],["City",profileData.city],["Work",profileData.work],["Education",profileData.education],["Website",profileData.website],["Birthday",profileData.birthday],["Relationship status",profileData.relationship]].filter(([,value])=>String(value||"").trim());$("profileDetails").innerHTML="<h3>About</h3>"+(details.length?details.map(([label,value])=>'<div class="profile-info-row"><strong>'+esc(label)+':</strong> '+esc(value)+'</div>').join(""):'<div class="profile-info-row">Add some details about yourself.</div>');paintProfileCounts();renderOwnProfileTab()}
 onAuthStateChanged(auth,async user=>{currentUser=user;if(user){$("siteHeader").style.display="none";$("home").style.display="none";$("features").style.display="none";$("auth").style.display="none";$("siteFooter").style.display="none";$("socialApp").style.display="block";try{await initializeProfile(user);startFeed();startStories();startRequestsListener();await refreshFriendLists();switchView("feedView");loadPeople("")}catch(error){showToast("Could not load your profile: "+error.message)}}else{$("socialApp").style.display="none";$("siteHeader").style.display="flex";$("home").style.display="block";$("features").style.display="grid";$("auth").style.display="none";$("siteFooter").style.display="block";if(feedUnsubscribe)feedUnsubscribe();if(storiesUnsubscribe)storiesUnsubscribe();if(ownPostsUnsubscribe)ownPostsUnsubscribe();if(requestsUnsubscribe)requestsUnsubscribe();feedUnsubscribe=null;ownPostsUnsubscribe=null;requestsUnsubscribe=null;for(const unsubscribe of commentUnsubs.values())unsubscribe();commentUnsubs.clear();for(const unsubscribe of countUnsubs.values())unsubscribe();countUnsubs.clear();currentUser=null}});
 window.logout=async()=>{try{await signOut(auth)}catch(error){showToast(error.message)}};
+/* THE POST - REELS AUTO PLAY */
+
+const reelsHost = document.getElementById("reelsList");
+
+if (reelsHost && "IntersectionObserver" in window) {
+
+  const reelVideoObserver = new IntersectionObserver(entries => {
+
+    entries.forEach(entry => {
+
+      const video = entry.target;
+
+      if (entry.isIntersecting) {
+
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
+
+        video.play().catch(() => {});
+
+      } else {
+
+        video.pause();
+
+      }
+
+    });
+
+  }, {
+    root: reelsHost,
+    threshold: 0.65
+  });
+
+  const observeReelVideos = () => {
+
+    reelsHost.querySelectorAll("video.post-video").forEach(video => {
+
+      if (video.dataset.reelObserved === "true") return;
+
+      video.dataset.reelObserved = "true";
+      reelVideoObserver.observe(video);
+
+    });
+
+  };
+
+  const reelMutationObserver = new MutationObserver(observeReelVideos);
+
+  reelMutationObserver.observe(reelsHost, {
+    childList: true,
+    subtree: true
+  });
+
+  observeReelVideos();
+
+}
 </script>
 </body>
 </html>
