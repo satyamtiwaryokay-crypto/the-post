@@ -537,6 +537,66 @@ select:focus-visible {
   }
 
 }
+  /* THE POST - Smooth Reel Scrolling */
+#reelsView {
+  height: calc(100dvh - 104px);
+  overflow: hidden;
+  display: none;
+  flex-direction: column;
+}
+
+#reelsView.active {
+  display: flex;
+}
+
+#reelsView .reels-list {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 4px 8px 24px;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+#reelsView .reels-list::-webkit-scrollbar {
+  display: none;
+}
+
+#reelsView .reel-card {
+  flex: 0 0 auto;
+  height: 100%;
+  min-height: 480px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  transform: translateZ(0);
+}
+
+@media (max-width: 700px) {
+  #reelsView {
+    height: calc(100dvh - 76px);
+  }
+
+  #reelsView .reels-list {
+    padding: 0;
+    gap: 0;
+  }
+
+  #reelsView .reel-card {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border-radius: 0;
+  }
+}
 </style>
 </head>
 <body>
@@ -1323,6 +1383,49 @@ async function initializeProfile(user){const userRef=doc(db,"users",user.uid);le
 function paintProfile(){const name=profileData.displayName||currentUser?.displayName||"My profile",photo=profileData.photoURL||currentUser?.photoURL||"",avatar=photo?'<img src="'+esc(photo)+'" alt="">':esc(name.charAt(0).toUpperCase());$("sideName").textContent=name;["topAvatar","sideAvatar","composerAvatar","profileAvatar","profileComposerAvatar"].forEach(id=>{if($(id))$(id).innerHTML=avatar});$("profileDisplayName").textContent=name;$("profileEmail").textContent=profileData.publicId?"@"+profileData.publicId:"";const details=[["THE POST ID",profileData.publicId?"@"+profileData.publicId:""],["Bio",profileData.bio],["City",profileData.city],["Work",profileData.work],["Education",profileData.education],["Website",profileData.website],["Birthday",profileData.birthday],["Relationship status",profileData.relationship]].filter(([,value])=>String(value||"").trim());$("profileDetails").innerHTML="<h3>About</h3>"+(details.length?details.map(([label,value])=>'<div class="profile-info-row"><strong>'+esc(label)+':</strong> '+esc(value)+'</div>').join(""):'<div class="profile-info-row">Add some details about yourself.</div>');paintProfileCounts();renderOwnProfileTab()}
 onAuthStateChanged(auth,async user=>{currentUser=user;if(user){$("siteHeader").style.display="none";$("home").style.display="none";$("features").style.display="none";$("auth").style.display="none";$("siteFooter").style.display="none";$("socialApp").style.display="block";try{await initializeProfile(user);startFeed();startStories();startRequestsListener();await refreshFriendLists();switchView("feedView");loadPeople("")}catch(error){showToast("Could not load your profile: "+error.message)}}else{$("socialApp").style.display="none";$("siteHeader").style.display="flex";$("home").style.display="block";$("features").style.display="grid";$("auth").style.display="none";$("siteFooter").style.display="block";if(feedUnsubscribe)feedUnsubscribe();if(storiesUnsubscribe)storiesUnsubscribe();if(ownPostsUnsubscribe)ownPostsUnsubscribe();if(requestsUnsubscribe)requestsUnsubscribe();feedUnsubscribe=null;ownPostsUnsubscribe=null;requestsUnsubscribe=null;for(const unsubscribe of commentUnsubs.values())unsubscribe();commentUnsubs.clear();for(const unsubscribe of countUnsubs.values())unsubscribe();countUnsubs.clear();currentUser=null}});
 window.logout=async()=>{try{await signOut(auth)}catch(error){showToast(error.message)}};
+/* Smooth Reel Navigation */
+(function () {
+  document.addEventListener("keydown", function (event) {
+    const view = document.getElementById("reelsView");
+
+    if (!view || !view.classList.contains("active")) return;
+
+    if (["INPUT", "TEXTAREA"].includes(
+      document.activeElement?.tagName
+    )) return;
+
+    if (event.key !== "ArrowDown" &&
+        event.key !== "ArrowUp") return;
+
+    const list = document.getElementById("reelsList");
+    if (!list) return;
+
+    const cards = [...list.querySelectorAll(".reel-card")];
+    if (!cards.length) return;
+
+    event.preventDefault();
+
+    const currentIndex = cards.findIndex(card =>
+      card.getBoundingClientRect().top >=
+      list.getBoundingClientRect().top - 10
+    );
+
+    const index = currentIndex < 0 ? 0 : currentIndex;
+
+    const nextIndex = Math.max(
+      0,
+      Math.min(
+        cards.length - 1,
+        index + (event.key === "ArrowDown" ? 1 : -1)
+      )
+    );
+
+    cards[nextIndex].scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  });
+})();
 </script>
 </body>
 </html>
