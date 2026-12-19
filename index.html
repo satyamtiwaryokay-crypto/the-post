@@ -1260,7 +1260,7 @@ function setupReelPlayback(){
   }
   reelsPlaybackObserver=new IntersectionObserver(entries=>{
     entries.forEach(entry=>{
-      const video=entry.target;
+      video.muted = window.reelSoundMuted;
       if(entry.isIntersecting && entry.intersectionRatio>=0.65){
         document.querySelectorAll("#reelsList .reel-video").forEach(other=>{if(other!==video)other.pause();});
         video.play().catch(()=>{});
@@ -1269,9 +1269,24 @@ function setupReelPlayback(){
   },{threshold:[0,0.25,0.65,1]});
   videos.forEach(video=>reelsPlaybackObserver.observe(video));
 }
-window.toggleReelPlayback=function(event,video){
-  event?.stopPropagation();
-  if(video.paused)video.play().catch(()=>{});else video.pause();
+window.toggleReelPlayback = function(event, video) {
+  event.stopPropagation();
+
+  const card = video.closest(".reel-card");
+  const soundButton = card?.querySelector(".reel-sound-toggle");
+
+  if (soundButton) {
+    soundButton.style.opacity = "1";
+    soundButton.style.pointerEvents = "auto";
+  }
+
+  video.muted = window.reelSoundMuted;
+
+  if (video.paused) {
+    video.play().catch(() => {});
+  } else {
+    video.pause();
+  }
 };
 function startReels(){if(reelUnsubscribe)reelUnsubscribe();const q=query(collection(db,"posts"),orderBy("createdAt","desc"),limit(60));reelUnsubscribe=onSnapshot(q,async snap=>{const reels=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.kind==="reel");$("reelsList").innerHTML=reels.length?reels.map(renderPost).join(""):'<div class="card empty">No Reels yet. Share the first one.</div>';await syncLikeButtons(reels);syncPostCounts(reels);setupReelPlayback()},error=>{$("reelsList").innerHTML='<div class="card notice">Could not load Reels: '+esc(error.message)+'</div>'})}
 function renderPost(post){
@@ -1500,36 +1515,38 @@ window.logout=async()=>{try{await signOut(auth)}catch(error){showToast(error.mes
     });
   });
 })();
-  window.toggleReelSound = function(event, button) {
+ window.reelSoundMuted = true;
+
+window.toggleReelSound = function(event, button) {
   event.stopPropagation();
 
-  const card = button.closest(".reel-card");
-  const video = card?.querySelector(".reel-video");
+  window.reelSoundMuted = !window.reelSoundMuted;
 
-  if (!video) return;
+  document.querySelectorAll("#reelsList .reel-video").forEach(video => {
+    video.muted = window.reelSoundMuted;
+  });
 
-  video.muted = !video.muted;
+  document.querySelectorAll("#reelsList .reel-sound-toggle").forEach(btn => {
+    btn.style.opacity = "0";
+    btn.style.pointerEvents = "none";
 
-  if (video.muted) {
-    button.setAttribute("aria-label", "Unmute video");
-    button.title = "Unmute";
-
-    button.innerHTML = `
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
-        <path d="m17 9 5 6m0-6-5 6"/>
-      </svg>`;
-  } else {
-    button.setAttribute("aria-label", "Mute video");
-    button.title = "Mute";
-
-    button.innerHTML = `
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
-        <path d="M15 9a5 5 0 0 1 0 6"/>
-        <path d="M18 6a9 9 0 0 1 0 12"/>
-      </svg>`;
-  }
+    if (window.reelSoundMuted) {
+      btn.innerHTML = `
+        <svg viewBox="0 0 24 24">
+          <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+          <path d="m17 9 5 6m0-6-5 6"/>
+        </svg>`;
+      btn.title = "Unmute";
+    } else {
+      btn.innerHTML = `
+        <svg viewBox="0 0 24 24">
+          <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+          <path d="M15 9a5 5 0 0 1 0 6"/>
+          <path d="M18 6a9 9 0 0 1 0 12"/>
+        </svg>`;
+      btn.title = "Mute";
+    }
+  });
 };
 </script>
 </body>
