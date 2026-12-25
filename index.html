@@ -854,12 +854,6 @@ select:focus-visible {
     font-size: 14px;
   }
 }
-
-/* Chat controls and calling UI */
-.call-overlay{position:fixed;inset:0;background:#111c;z-index:300;display:none;align-items:center;justify-content:center;padding:18px}
-.call-overlay.open{display:flex}.call-box{width:min(430px,100%);background:#fff;border-radius:20px;padding:22px;text-align:center;box-shadow:0 12px 50px #0005}
-.call-box h2{margin:8px 0}.call-box p{color:var(--muted)}.call-avatar{width:82px;height:82px;border-radius:50%;object-fit:cover;background:#eee;margin:10px auto;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:var(--blue);overflow:hidden}.call-avatar img{width:100%;height:100%;object-fit:cover}.call-video-grid{display:grid;gap:8px}.call-video-grid video{width:100%;max-height:55vh;background:#111;border-radius:12px;object-fit:cover}.call-actions{display:flex;justify-content:center;gap:12px;margin-top:18px;flex-wrap:wrap}.call-actions button{border-radius:30px;padding:12px 18px;font-weight:700}.call-danger{background:#d92d20;color:white}.call-accept{background:#168451;color:white}.chat-bubble.pinned{outline:2px solid #d69a31}.chat-settings-panel button.setting-active{background:#edf6ef;color:#16704d}.chat-filter-note{font-size:12px;color:var(--muted);padding:5px 8px}
-
 </style>
 </head>
 <body>
@@ -1080,7 +1074,6 @@ select:focus-visible {
 <footer id="siteFooter">© 2026 THE POST. All rights reserved.</footer>
 <div class="story-modal" id="storyCreateModal" hidden><div class="story-dialog"><div class="story-dialog-head"><h2>Create vibe</h2><button type="button" class="story-dialog-close" onclick="closeStoryCreate()" aria-label="Close">×</button></div><div class="story-create-preview" id="storyCreatePreview"><span>Choose a photo or video</span></div><form id="storyForm"><div class="story-form-fields"><textarea id="storyCaption" maxlength="250" placeholder="Write something about your vibe (optional)"></textarea><div class="story-form-actions"><button type="button" class="btn btn-light" onclick="document.getElementById('storyMediaInput').click()">Choose media</button><button type="submit" class="btn btn-primary" id="storyShareButton" disabled>Share vibe</button></div></div></form></div></div>
 <div class="story-viewer" id="storyViewer" hidden onclick="if(event.target===this)closeStoryViewer()"><div class="story-viewer-card"><div class="story-viewer-header"><span class="avatar" id="storyViewerAvatar">P</span><span class="story-viewer-user" id="storyViewerUser"></span><button type="button" class="story-dialog-close" onclick="closeStoryViewer()" aria-label="Close vibe">×</button></div><button type="button" class="story-viewer-delete" id="storyDeleteButton" onclick="deleteCurrentStory()" hidden>Delete</button><div class="story-viewer-media" id="storyViewerMedia"></div><div class="story-viewer-caption" id="storyViewerCaption"></div><button type="button" class="story-viewer-arrow story-viewer-prev" onclick="stepStory(-1)" aria-label="Previous vibe">‹</button><button type="button" class="story-viewer-arrow story-viewer-next" onclick="stepStory(1)" aria-label="Next vibe">›</button></div></div><div class="image-viewer" id="imageViewer" hidden onclick="if(event.target===this)closeImageViewer()"><button class="image-viewer-close" type="button" aria-label="Close photo" onclick="closeImageViewer()">×</button><img alt="Expanded photo"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="call-overlay" id="callOverlay" role="dialog" aria-modal="true" aria-label="THE POST call"><div class="call-box"><div class="call-avatar" id="callAvatar">P</div><h2 id="callTitle">Calling…</h2><p id="callStatus">Connecting securely</p><div class="call-video-grid" id="callVideoGrid" hidden><video id="remoteCallVideo" autoplay playsinline></video><video id="localCallVideo" autoplay muted playsinline></video><audio id="remoteCallAudio" autoplay></audio></div><div class="call-actions"><button type="button" class="call-accept" id="acceptCallButton" hidden>Accept</button><button type="button" class="btn btn-light" id="rejectCallButton" hidden>Decline</button><button type="button" class="call-danger" id="endCallButton">End call</button></div></div></div>
 <script type="module">import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, updateProfile, deleteUser } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, deleteField, query, where, orderBy, startAt, endAt, limit, onSnapshot, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -1380,49 +1373,49 @@ window.sendRequest=async function(targetId){if(!currentUser||targetId===currentU
 };
   window.paintChatHeader = function () {
   if (!activeChatUser) return;
+
   const name = activeChatUser.displayName || "THE POST user";
   const publicId = activeChatUser.publicId || activeChatUser.id;
   const photo = activeChatUser.photoURL || "";
+
   $("chatUserName").textContent = name;
   $("chatUserId").textContent = "@" + publicId;
-  $("chatUserAvatar").innerHTML = photo ? '<img src="' + esc(photo) + '" alt="">' : esc(name.charAt(0).toUpperCase() || "P");
+
+  $("chatUserAvatar").innerHTML = photo
+    ? '<img src="' + esc(photo) + '" alt="' + esc(name) + '">'
+    : esc(name.charAt(0).toUpperCase() || "P");
 };
-window.openChatProfile = function () { if (activeChatUser) openPublicProfile(activeChatUser.id); };
-window.toggleChatSettings = function () { const panel=$("chatSettingsPanel"); panel.hidden=!panel.hidden; };
-let activeChatSettings = {}, activeCallId=null, activeCallPeer=null, activeCallType=null, peerConnection=null, localCallStream=null, callDocUnsub=null, incomingCallUnsub=null, candidateUnsubs=[];
-const rtcConfig={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}]};
-function callOverlay(show){$("callOverlay").classList.toggle("open",!!show)}
-function stopCallMedia(){if(peerConnection){peerConnection.close();peerConnection=null}if(localCallStream){localCallStream.getTracks().forEach(t=>t.stop());localCallStream=null}$("localCallVideo").srcObject=null;$("remoteCallVideo").srcObject=null;$("callVideoGrid").hidden=true;candidateUnsubs.forEach(fn=>fn());candidateUnsubs=[];if(callDocUnsub){callDocUnsub();callDocUnsub=null}}
-async function finishCall(status="ended",update=true){const id=activeCallId;try{if(id&&update)await updateDoc(doc(db,"calls",id),{status,updatedAt:serverTimestamp()})}catch(e){console.warn("Call status update:",e)}stopCallMedia();activeCallId=null;activeCallPeer=null;activeCallType=null;callOverlay(false);$("acceptCallButton").hidden=true;$("rejectCallButton").hidden=true;$("endCallButton").hidden=false}
-function listenForIncomingCalls(){if(incomingCallUnsub)incomingCallUnsub();if(!currentUser)return;const q=query(collection(db,"calls"),where("calleeId","==",currentUser.uid),limit(10));incomingCallUnsub=onSnapshot(q,snap=>{const d=snap.docs.find(x=>x.id!==activeCallId&&x.data().status==="ringing");if(!d)return;const c=d.data();if(document.hidden&&typeof Notification!=="undefined"&&Notification.permission==="granted")new Notification("THE POST",{body:(c.callerName||"A friend")+" is calling you"});activeCallId=d.id;activeCallPeer={id:c.callerId,displayName:c.callerName||"THE POST user",photoURL:c.callerPhoto||""};activeCallType=c.type;$("callTitle").textContent=(c.callerName||"Friend")+" is calling";$("callStatus").textContent=c.type==="video"?"Incoming video call":"Incoming audio call";$("callAvatar").textContent=(c.callerName||"P").charAt(0).toUpperCase();$("callVideoGrid").hidden=true;$("acceptCallButton").hidden=false;$("rejectCallButton").hidden=false;$("endCallButton").hidden=true;callOverlay(true)},e=>showToast("Incoming call error: "+e.message))}
-async function attachCallCandidateListener(callId,collectionName,pc){const unsub=onSnapshot(collection(db,"calls",callId,collectionName),snap=>snap.docChanges().forEach(change=>{if(change.type==="added"){const c=change.doc.data();if(c.candidate)pc.addIceCandidate(new RTCIceCandidate(c.candidate)).catch(console.warn)}}));candidateUnsubs.push(unsub)}
-async function beginCall(type){if(!currentUser||!activeChatUser||!activeChatId){showToast("Open a friend's chat first.");return}if(!navigator.mediaDevices?.getUserMedia){showToast("Camera/microphone requires HTTPS and a supported browser.");return}try{stopCallMedia();activeCallPeer=activeChatUser;activeCallType=type;localCallStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==="video"});peerConnection=new RTCPeerConnection(rtcConfig);localCallStream.getTracks().forEach(t=>peerConnection.addTrack(t,localCallStream));peerConnection.ontrack=e=>{$("remoteCallVideo").srcObject=e.streams[0];$("remoteCallAudio").srcObject=e.streams[0];$("callVideoGrid").hidden=type!=="video"};peerConnection.onicecandidate=e=>{if(e.candidate&&activeCallId){const side="callerCandidates";addDoc(collection(db,"calls",activeCallId,side),{senderId:currentUser.uid,candidate:e.candidate.toJSON(),createdAt:serverTimestamp()}).catch(err=>showToast("Network setup error: "+err.message))}};const callRef=doc(collection(db,"calls"));activeCallId=callRef.id;const offer=await peerConnection.createOffer();await peerConnection.setLocalDescription(offer);await setDoc(callRef,{callerId:currentUser.uid,calleeId:activeChatUser.id,callerName:profileData.displayName||currentUser.displayName||"THE POST user",callerPhoto:profileData.photoURL||"",calleeName:activeChatUser.displayName||"THE POST user",type,offer:{type:offer.type,sdp:offer.sdp},status:"ringing",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});$("callTitle").textContent=type==="video"?"Video calling…":"Audio calling…";$("callStatus").textContent="Waiting for "+(activeChatUser.displayName||"friend")+" to answer";$("callAvatar").textContent=(activeChatUser.displayName||"P").charAt(0).toUpperCase();$("callVideoGrid").hidden=type!=="video";if(type==="video")$("localCallVideo").srcObject=localCallStream;$("endCallButton").hidden=false;callOverlay(true);await attachCallCandidateListener(activeCallId,"calleeCandidates",peerConnection);callDocUnsub=onSnapshot(callRef,async snap=>{if(!snap.exists())return;const data=snap.data();if(data.answer&&!peerConnection.currentRemoteDescription)await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));if(["rejected","ended","missed"].includes(data.status)){showToast("Call "+data.status+".");finishCall(data.status,false)}})}catch(error){await finishCall("failed",false);showToast("Could not start call: "+error.message)}}
-window.startAudioCall=()=>beginCall("audio");window.startVideoCall=()=>beginCall("video");
-async function acceptIncomingCall(){try{const id=activeCallId;if(!id||!activeCallPeer)throw new Error("No incoming call found.");const ref=doc(db,"calls",id),snap=await getDoc(ref);if(!snap.exists())throw new Error("This call is no longer available.");const data=snap.data();localCallStream=await navigator.mediaDevices.getUserMedia({audio:true,video:data.type==="video"});peerConnection=new RTCPeerConnection(rtcConfig);localCallStream.getTracks().forEach(t=>peerConnection.addTrack(t,localCallStream));peerConnection.ontrack=e=>{$("remoteCallVideo").srcObject=e.streams[0];$("remoteCallAudio").srcObject=e.streams[0];$("callVideoGrid").hidden=data.type!=="video"};peerConnection.onicecandidate=e=>{if(e.candidate)addDoc(collection(db,"calls",id,"calleeCandidates"),{senderId:currentUser.uid,candidate:e.candidate.toJSON(),createdAt:serverTimestamp()}).catch(console.warn)};await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));const answer=await peerConnection.createAnswer();await peerConnection.setLocalDescription(answer);await updateDoc(ref,{answer:{type:answer.type,sdp:answer.sdp},status:"accepted",updatedAt:serverTimestamp()});await attachCallCandidateListener(id,"callerCandidates",peerConnection);callDocUnsub=onSnapshot(ref,s=>{if(s.exists()&&["ended","missed"].includes(s.data().status)){showToast("The other person ended the call.");finishCall(s.data().status,false)}});$("callTitle").textContent="Connected";$("callStatus").textContent="Call with "+(activeCallPeer.displayName||"friend");$("acceptCallButton").hidden=true;$("rejectCallButton").hidden=true;$("endCallButton").hidden=false;$("callVideoGrid").hidden=data.type!=="video";if(data.type==="video")$("localCallVideo").srcObject=localCallStream}catch(error){showToast("Could not answer call: "+error.message);finishCall("failed",false)}}
-$("acceptCallButton").addEventListener("click",acceptIncomingCall);$("rejectCallButton").addEventListener("click",()=>finishCall("rejected"));$("endCallButton").addEventListener("click",()=>finishCall("ended"));
-window.showChatSetting=async function(setting){$("chatSettingsPanel").hidden=true;if(!activeChatId||!currentUser){showToast("Open a chat first.");return}const settingsRef=doc(db,"chats",activeChatId,"settings",currentUser.uid);try{const snap=await getDoc(settingsRef);activeChatSettings=snap.exists()?snap.data():{};if(setting==="Search chat"){const term=prompt("Search messages in this chat:");if(term===null)return;const needle=term.toLowerCase();let count=0;document.querySelectorAll("#chatMessages .chat-bubble").forEach(el=>{const match=el.textContent.toLowerCase().includes(needle);el.style.display=match?"":"none";if(match)count++});showToast(count+" matching message(s). Clear the search by reopening this chat.")}
-else if(setting==="Media, links and documents"){const nodes=[...document.querySelectorAll("#chatMessages .chat-bubble")].filter(el=>el.querySelector("img,a,video"));showToast(nodes.length+" message(s) contain media or links. Scroll the conversation to view them.");nodes[0]?.scrollIntoView({behavior:"smooth",block:"center"})}
-else if(setting==="Mute notifications"){const muted=!activeChatSettings.muted;await setDoc(settingsRef,{muted,updatedAt:serverTimestamp()},{merge:true});showToast(muted?"Chat notifications muted.":"Chat notifications unmuted.")}
-else if(setting==="Disappearing messages"){const enabled=!activeChatSettings.disappearing;await setDoc(settingsRef,{disappearing:enabled,updatedAt:serverTimestamp()},{merge:true});activeChatSettings.disappearing=enabled;showToast(enabled?"New messages will expire after 24 hours.":"Disappearing messages turned off.")}
-else if(setting==="Chat lock"){const key="thepost_chat_lock_"+activeChatId;const locked=sessionStorage.getItem(key)==="1";if(locked){const pin=prompt("Enter your chat PIN to unlock:");if(pin===null)return;if(pin!==sessionStorage.getItem(key+"_pin")){showToast("Incorrect PIN.");return}sessionStorage.removeItem(key);sessionStorage.removeItem(key+"_pin");$("chatMessages").style.filter="";$("chatText").disabled=false;$("sendMessageButton").disabled=false;$("messageImageInput").disabled=false;showToast("Chat unlocked.")}else{const pin=prompt("Create a PIN for this browser session (4–12 digits):");if(!pin)return;if(!/^\d{4,12}$/.test(pin)){showToast("PIN must contain 4–12 digits.");return}sessionStorage.setItem(key,"1");sessionStorage.setItem(key+"_pin",pin);$("chatMessages").style.filter="blur(8px)";$("chatText").disabled=true;$("sendMessageButton").disabled=true;$("messageImageInput").disabled=true;showToast("Chat locked in this browser session.")}}
-else if(setting==="Chat wallpaper"){const color=prompt("Enter a wallpaper colour (e.g. #f4f0e8):",activeChatSettings.wallpaper||"#ffffff");if(color===null)return;if(!/^#[0-9a-fA-F]{6}$/.test(color)){showToast("Enter a valid six-digit hex colour.");return}await setDoc(settingsRef,{wallpaper:color,updatedAt:serverTimestamp()},{merge:true});$("chatMessages").style.background=color;showToast("Chat wallpaper updated.")}
-else if(setting==="Pinned messages"){const bubbles=[...document.querySelectorAll("#chatMessages .chat-bubble")];if(!bubbles.length){showToast("There are no messages to pin.");return}const index=prompt("Enter the message number to pin (1–"+bubbles.length+"):",String(bubbles.length));if(index===null)return;const n=Number(index);if(!Number.isInteger(n)||n<1||n>bubbles.length){showToast("Invalid message number.");return}bubbles.forEach(b=>b.classList.remove("pinned"));bubbles[n-1].classList.add("pinned");await setDoc(settingsRef,{pinnedText:bubbles[n-1].innerText.slice(0,500),updatedAt:serverTimestamp()},{merge:true});showToast("Message pinned in this chat.")}
-else if(setting==="Encryption information"){alert("THE POST chat currently uses Firebase security rules and Firebase encryption in transit/at rest. End-to-end encryption is not implemented, so do not treat messages as E2E encrypted.")}
-else if(setting==="Export chat"){const snap=await getDocs(query(collection(db,"chats",activeChatId,"messages"),orderBy("createdAt","asc"),limit(500)));const rows=snap.docs.map(d=>({id:d.id,...d.data(),createdAt:d.data().createdAt?.toDate?.().toISOString?.()||null}));const blob=new Blob([JSON.stringify({chatWith:activeChatUser.displayName||activeChatUser.id,messages:rows},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="the-post-chat-"+activeChatId+".json";a.click();URL.revokeObjectURL(url);showToast("Chat export downloaded.")}
-else if(setting==="Block contact"){if(!confirm("Block this person? You can unblock them later from settings."))return;await setDoc(doc(db,"userBlocks",currentUser.uid,"blocked",activeChatUser.id),{blockedUserId:activeChatUser.id,createdAt:serverTimestamp()});showToast("Contact blocked.")}
-else if(setting==="Report contact"){const reason=prompt("Why are you reporting this account?");if(!reason?.trim())return;await addDoc(collection(db,"reports"),{reporterId:currentUser.uid,reportedUserId:activeChatUser.id,reason:reason.trim().slice(0,500),source:"chat",createdAt:serverTimestamp()});showToast("Report submitted for review.")}
-else if(setting==="Clear chat"){if(!confirm("Hide all messages sent before now on this account? This does not delete the other person's copy."))return;await setDoc(settingsRef,{clearBefore:Date.now(),updatedAt:serverTimestamp()},{merge:true});listenToChatMessages(activeChatId);showToast("Your chat view has been cleared.")}
-}catch(error){showToast("Could not apply setting: "+error.message)}};
+
+window.openChatProfile = function () {
+  if (activeChatUser) {
+    openPublicProfile(activeChatUser.id);
+  }
+};
+
+window.toggleChatSettings = function () {
+  const panel = $("chatSettingsPanel");
+  panel.hidden = !panel.hidden;
+};
+
+window.showChatSetting = function (setting) {
+  $("chatSettingsPanel").hidden = true;
+  showToast(setting + " — feature setup will be connected next.");
+};
+
+window.startAudioCall = function () {
+  if (!activeChatUser) return;
+  showToast("Audio calling requires the WebRTC calling system.");
+};
+
+window.startVideoCall = function () {
+  if (!activeChatUser) return;
+  showToast("Video calling requires the WebRTC calling system.");
+};
   window.openChat = async function (otherUid) {
   if (!currentUser || !otherUid || otherUid === currentUser.uid) return;
 
   try {
-    const [userSnap, myBlockSnap, theirBlockSnap] = await Promise.all([
-      getDoc(doc(db, "users", otherUid)),
-      getDoc(doc(db, "userBlocks", currentUser.uid, "blocked", otherUid)),
-      getDoc(doc(db, "userBlocks", otherUid, "blocked", currentUser.uid))
-    ]);
-    if(myBlockSnap.exists() || theirBlockSnap.exists()){showToast("This chat is unavailable because one account has blocked the other.");return;}
+    const userSnap = await getDoc(doc(db, "users", otherUid));
 
     if (!userSnap.exists()) {
       showToast("This profile could not be found.");
@@ -1431,14 +1424,6 @@ else if(setting==="Clear chat"){if(!confirm("Hide all messages sent before now o
 
     activeChatUser = { id: otherUid, ...userSnap.data() };
     activeChatId = [currentUser.uid, otherUid].sort().join("__");
-    const prefsSnap=await getDoc(doc(db,"chats",activeChatId,"settings",currentUser.uid));
-    activeChatSettings=prefsSnap.exists()?prefsSnap.data():{};
-    const lockKey="thepost_chat_lock_"+activeChatId;
-    const chatLocked=sessionStorage.getItem(lockKey)==="1";
-    $("chatMessages").style.filter=chatLocked?"blur(8px)":"";
-    $("chatText").disabled=chatLocked;
-    $("sendMessageButton").disabled=chatLocked;
-    $("messageImageInput").disabled=chatLocked;
 
     switchView("chatsView");
    paintChatHeader();
@@ -1479,15 +1464,13 @@ function listenToChatMessages(chatId) {
   chatUnsubscribe = onSnapshot(
     messagesQuery,
     snapshot => {
-      const settingsRef=doc(db,"chats",chatId,"settings",currentUser.uid);
-      getDoc(settingsRef).then(settingsSnap=>{
-      const prefs=settingsSnap.exists()?settingsSnap.data():{};
-      const visibleDocs=snapshot.docs.filter(d=>{const m=d.data();const created=m.createdAt?.toMillis?.()||0;return (!m.expiresAt||m.expiresAt.toMillis()>Date.now())&&(!prefs.clearBefore||created>prefs.clearBefore)});
-      if (!visibleDocs.length) {
-        $("chatMessages").innerHTML='<div class="empty">Say hello to start the conversation.</div>';
+      if (snapshot.empty) {
+        $("chatMessages").innerHTML =
+          '<div class="empty">Say hello to start the conversation.</div>';
         return;
       }
-      $("chatMessages").innerHTML = visibleDocs.map(messageDoc => {
+
+      $("chatMessages").innerHTML = snapshot.docs.map(messageDoc => {
         const message = messageDoc.data();
         const mine = message.senderId === currentUser.uid;
         const date = message.createdAt?.toDate
@@ -1510,10 +1493,7 @@ function listenToChatMessages(chatId) {
         );
       }).join("");
 
-      if(prefs.pinnedText){const pinned=[...$("chatMessages").querySelectorAll(".chat-bubble")].find(b=>b.innerText.includes(prefs.pinnedText));pinned?.classList.add("pinned")}
       $("chatMessages").scrollTop = $("chatMessages").scrollHeight;
-      if(prefs.wallpaper)$("chatMessages").style.background=prefs.wallpaper;
-      }).catch(error=>showToast("Could not load chat preferences: "+error.message));
     },
     error => {
       $("chatMessages").innerHTML =
@@ -1547,7 +1527,6 @@ $("chatForm").addEventListener("submit", async event => {
       createdAt: serverTimestamp()
     };
     if (file) message.imageData = await compressPhoto(file);
-    if(activeChatSettings.disappearing)message.expiresAt=new Date(Date.now()+24*60*60*1000);
     await addDoc(collection(db, "chats", activeChatId, "messages"), message);
 
     await updateDoc(doc(db, "chats", activeChatId), {
@@ -1840,7 +1819,7 @@ window.addComment=async function(event,postId){
 function startRequestsListener(){if(requestsUnsubscribe)requestsUnsubscribe();const q=query(collection(db,"friendRequests"),where("recipientId","==",currentUser.uid));requestsUnsubscribe=onSnapshot(q,()=>refreshFriendLists(),error=>{$("incomingRequests").innerHTML='<div class="notice">Could not load friend requests: '+esc(error.message)+'</div>'})}
 async function initializeProfile(user){const userRef=doc(db,"users",user.uid);let snap=await getDoc(userRef);if(!snap.exists()){const name=user.displayName||user.email?.split("@")[0]||"THE POST user";await setDoc(userRef,{uid:user.uid,displayName:name,displayNameLower:name.toLowerCase(),bio:"",photoURL:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});snap=await getDoc(userRef)}profileData=snap.data()||{};if(!profileData.displayName){profileData.displayName=user.displayName||user.email?.split("@")[0]||"THE POST user";profileData.displayNameLower=profileData.displayName.toLowerCase()}if(!pendingSignupId){const id=profileData.publicId||suggestedPublicId(profileData.displayName,user.uid);await claimPublicId(user.uid,id,{displayName:profileData.displayName,displayNameLower:profileData.displayNameLower||profileData.displayName.toLowerCase()},authKeyFromUser(user,id));snap=await getDoc(userRef);profileData=snap.data()||profileData}const privateSnap=await getDoc(doc(db,"userPrivate",user.uid));profileData.contactEmail=privateSnap.exists()?privateSnap.data().contactEmail:(profileData.contactEmail||user.email||"");paintProfile();$("profileName").value=profileData.displayName||"";$("profileBio").value=profileData.bio||""}
 function paintProfile(){const name=profileData.displayName||currentUser?.displayName||"My profile",photo=profileData.photoURL||currentUser?.photoURL||"",avatar=photo?'<img src="'+esc(photo)+'" alt="">':esc(name.charAt(0).toUpperCase());$("sideName").textContent=name;["topAvatar","sideAvatar","composerAvatar","profileAvatar","profileComposerAvatar"].forEach(id=>{if($(id))$(id).innerHTML=avatar});$("profileDisplayName").textContent=name;$("profileEmail").textContent=profileData.publicId?"@"+profileData.publicId:"";const details=[["THE POST ID",profileData.publicId?"@"+profileData.publicId:""],["Bio",profileData.bio],["City",profileData.city],["Work",profileData.work],["Education",profileData.education],["Website",profileData.website],["Birthday",profileData.birthday],["Relationship status",profileData.relationship]].filter(([,value])=>String(value||"").trim());$("profileDetails").innerHTML="<h3>About</h3>"+(details.length?details.map(([label,value])=>'<div class="profile-info-row"><strong>'+esc(label)+':</strong> '+esc(value)+'</div>').join(""):'<div class="profile-info-row">Add some details about yourself.</div>');paintProfileCounts();renderOwnProfileTab()}
-onAuthStateChanged(auth,async user=>{currentUser=user;if(user){$("siteHeader").style.display="none";$("home").style.display="none";$("features").style.display="none";$("auth").style.display="none";$("siteFooter").style.display="none";$("socialApp").style.display="block";try{await initializeProfile(user);startFeed();startStories();startRequestsListener();listenForIncomingCalls();await refreshFriendLists();switchView("feedView");loadPeople("")}catch(error){showToast("Could not load your profile: "+error.message)}}else{$("socialApp").style.display="none";$("siteHeader").style.display="flex";$("home").style.display="block";$("features").style.display="grid";$("auth").style.display="none";$("siteFooter").style.display="block";if(feedUnsubscribe)feedUnsubscribe();if(storiesUnsubscribe)storiesUnsubscribe();if(ownPostsUnsubscribe)ownPostsUnsubscribe();if(requestsUnsubscribe)requestsUnsubscribe();if(incomingCallUnsub)incomingCallUnsub();incomingCallUnsub=null;stopCallMedia();feedUnsubscribe=null;ownPostsUnsubscribe=null;requestsUnsubscribe=null;for(const unsubscribe of commentUnsubs.values())unsubscribe();commentUnsubs.clear();for(const unsubscribe of countUnsubs.values())unsubscribe();countUnsubs.clear();currentUser=null}});
+onAuthStateChanged(auth,async user=>{currentUser=user;if(user){$("siteHeader").style.display="none";$("home").style.display="none";$("features").style.display="none";$("auth").style.display="none";$("siteFooter").style.display="none";$("socialApp").style.display="block";try{await initializeProfile(user);startFeed();startStories();startRequestsListener();await refreshFriendLists();switchView("feedView");loadPeople("")}catch(error){showToast("Could not load your profile: "+error.message)}}else{$("socialApp").style.display="none";$("siteHeader").style.display="flex";$("home").style.display="block";$("features").style.display="grid";$("auth").style.display="none";$("siteFooter").style.display="block";if(feedUnsubscribe)feedUnsubscribe();if(storiesUnsubscribe)storiesUnsubscribe();if(ownPostsUnsubscribe)ownPostsUnsubscribe();if(requestsUnsubscribe)requestsUnsubscribe();feedUnsubscribe=null;ownPostsUnsubscribe=null;requestsUnsubscribe=null;for(const unsubscribe of commentUnsubs.values())unsubscribe();commentUnsubs.clear();for(const unsubscribe of countUnsubs.values())unsubscribe();countUnsubs.clear();currentUser=null}});
 window.logout=async()=>{try{await signOut(auth)}catch(error){showToast(error.message)}};
 /* Smooth Reel Navigation */
 (function () {
