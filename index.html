@@ -770,6 +770,8 @@ select:focus-visible {
 }
 
 .chat-header-btn svg {
+  display:block;
+  margin:auto;
   width: 22px;
   height: 22px;
   fill: none;
@@ -962,8 +964,8 @@ select:focus-visible {
       <button type="button" class="chat-header-btn"
         title="Chat settings" aria-label="Chat settings"
         onclick="toggleChatSettings()">
-        <svg viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="3"/>
+        <svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet">
+          <circle cx="12" cy="12" r="2.8" transform="translate(0 0)"/>
           <path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7
           a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8
           a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4
@@ -1392,14 +1394,167 @@ window.openChatProfile = function () {
   }
 };
 
+// THE POST chat settings: browser-local preferences plus actions supported by
+// the current Firestore message schema and security rules.
+function chatPrefKey(name) {
+  return "thepost_chat_" + String(activeChatId || "") + "_" + name;
+}
+function getChatPref(name, fallback = "") {
+  try { return localStorage.getItem(chatPrefKey(name)) ?? fallback; }
+  catch (_) { return fallback; }
+}
+function setChatPref(name, value) {
+  try { localStorage.setItem(chatPrefKey(name), String(value)); return true; }
+  catch (_) { showToast("This browser could not save the setting."); return false; }
+}
+function closeChatSettings() {
+  const panel = $("chatSettingsPanel");
+  if (panel) panel.hidden = true;
+}
 window.toggleChatSettings = function () {
+  if (!activeChatId || !activeChatUser) {
+    showToast("Open a friend's chat first.");
+    return;
+  }
   const panel = $("chatSettingsPanel");
   panel.hidden = !panel.hidden;
 };
 
-window.showChatSetting = function (setting) {
-  $("chatSettingsPanel").hidden = true;
-  showToast(setting + " — feature setup will be connected next.");
+function showSettingsInfo(title, body) {
+  const old = $("chatSettingDialog");
+  if (old) old.remove();
+  const dialog = document.createElement("div");
+  dialog.id = "chatSettingDialog";
+  dialog.style.cssText = "position:fixed;inset:0;z-index:100000;background:#10182788;display:flex;align-items:center;justify-content:center;padding:18px";
+  const card = document.createElement("div");
+  card.style.cssText = "width:min(480px,100%);max-height:80vh;overflow:auto;background:#fff;color:#292431;border-radius:16px;padding:20px;box-shadow:0 12px 40px #0004";
+  const heading = document.createElement("h3"); heading.textContent = title; heading.style.marginTop = "0";
+  const content = document.createElement("div"); content.style.cssText = "font-size:14px;line-height:1.55;overflow-wrap:anywhere";
+  if (typeof body === "string") content.textContent = body; else content.append(body);
+  const close = document.createElement("button"); close.type = "button"; close.textContent = "Close";
+  close.className = "btn btn-primary"; close.style.marginTop = "16px";
+  close.onclick = () => dialog.remove();
+  card.append(heading, content, close); dialog.append(card);
+  dialog.addEventListener("click", e => { if (e.target === dialog) dialog.remove(); });
+  document.body.append(dialog);
+}
+
+window.showChatSetting = async function (setting) {
+  closeChatSettings();
+  if (!activeChatId || !activeChatUser || !currentUser) {
+    showToast("Open a friend's chat first."); return;
+  }
+  const messagesEl = $("chatMessages");
+  const bubbles = [...messagesEl.querySelectorAll(".chat-bubble")];
+
+  if (setting === "Search chat") {
+    const term = prompt("Enter a word or phrase to find in this chat:");
+    if (term === null) return;
+    const needle = term.trim().toLowerCase();
+    if (!needle) { bubbles.forEach(el => el.hidden = false); showToast("Chat search cleared."); return; }
+    let count = 0;
+    bubbles.forEach(el => { const match = el.innerText.toLowerCase().includes(needle); el.hidden = !match; if (match) count++; });
+    showToast(count + " matching message(s) in the messages currently loaded.");
+    return;
+  }
+
+  if (setting === "Media, links and documents") {
+    const wrap = document.createElement("div");
+    const images = [...messagesEl.querySelectorAll("img.message-image")];
+    const urls = [...new Set((messagesEl.innerText.match(/https?:\/\/[^\s]+/g) || []))];
+    const heading = document.createElement("p"); heading.textContent = images.length + " photo(s), " + urls.length + " link(s) in currently loaded messages."; wrap.append(heading);
+    images.forEach((img, i) => { const a = document.createElement("a"); a.href = img.src; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open photo " + (i + 1); a.style.display = "block"; a.style.margin = "8px 0"; wrap.append(a); });
+    urls.forEach(url => { const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = url; a.style.display = "block"; a.style.margin = "8px 0"; wrap.append(a); });
+    if (!images.length && !urls.length) { const p = document.createElement("p"); p.textContent = "No photos or links found in the currently loaded messages. Separate document attachments are not supported by this chat version."; wrap.append(p); }
+    showSettingsInfo("Media, links and documents", wrap); return;
+  }
+
+  if (setting === "Mute notifications") {
+    const muted = getChatPref("muted", "false") === "true";
+    setChatPref("muted", !muted);
+    showToast(!muted ? "This chat is muted on this browser." : "Mute turned off on this browser.");
+    return;
+  }
+
+  if (setting === "Disappearing messages") {
+    const choice = prompt("Auto-hide messages on THIS browser after:\n0 = Off\n1 = 1 day\n7 = 7 days\n30 = 30 days", getChatPref("expiryDays", "0"));
+    if (choice === null) return;
+    if (!["0", "1", "7", "30"].includes(choice.trim())) { showToast("Choose 0, 1, 7 or 30."); return; }
+    setChatPref("expiryDays", choice.trim());
+    showToast(choice === "0" ? "Disappearing display turned off." : "Messages older than " + choice + " day(s) will be hidden on this browser only. Cloud copies are not deleted.");
+    return;
+  }
+
+  if (setting === "Chat lock") {
+    const locked = getChatPref("locked", "false") === "true";
+    if (!locked) {
+      if (!confirm("Lock this chat view on this browser? This is a simple screen lock, not encryption or account-level security.")) return;
+      setChatPref("locked", "true");
+      messagesEl.innerHTML = '<div class="empty">This chat view is locked on this browser. Open Chat settings → Chat lock to unlock.</div>';
+      $("chatText").disabled = true; $("sendMessageButton").disabled = true; $("messageImageInput").disabled = true;
+      showToast("Chat view locked on this browser.");
+    } else {
+      if (!confirm("Unlock this chat view?")) return;
+      setChatPref("locked", "false");
+      $("chatText").disabled = false; $("sendMessageButton").disabled = false; $("messageImageInput").disabled = false;
+      listenToChatMessages(activeChatId); showToast("Chat view unlocked.");
+    }
+    return;
+  }
+
+  if (setting === "Chat wallpaper") {
+    const options = ["#ffffff", "#f5f2f7", "#eaf5ef", "#fff3df", "#eaf2ff", "#fceef1"];
+    const current = getChatPref("wallpaper", "#ffffff");
+    const choice = prompt("Choose wallpaper number:\n1 White\n2 Light lavender\n3 Light green\n4 Cream\n5 Light blue\n6 Light pink", String(Math.max(1, options.indexOf(current) + 1)));
+    if (choice === null) return;
+    const index = Number(choice) - 1;
+    if (!Number.isInteger(index) || !options[index]) { showToast("Choose a number from 1 to 6."); return; }
+    setChatPref("wallpaper", options[index]); messagesEl.style.background = options[index];
+    showToast("Chat wallpaper changed on this browser."); return;
+  }
+
+  if (setting === "Pinned messages") {
+    const text = prompt("Enter a word or phrase from the message you want to pin:");
+    if (text === null || !text.trim()) return;
+    const found = bubbles.find(el => el.innerText.toLowerCase().includes(text.trim().toLowerCase()));
+    if (!found) { showToast("No matching message found in the currently loaded chat."); return; }
+    bubbles.forEach(el => el.style.outline = "");
+    found.style.outline = "2px solid #248c75"; found.scrollIntoView({behavior:"smooth",block:"center"});
+    setChatPref("pinnedText", text.trim());
+    showToast("Message pinned in this browser view."); return;
+  }
+
+  if (setting === "Encryption information") {
+    showSettingsInfo("Encryption information", "THE POST currently uses Firebase Authentication and Firestore security rules for access control. This chat is NOT end-to-end encrypted: do not treat messages as secret from the service provider or database administrators."); return;
+  }
+
+  if (setting === "Export chat") {
+    const lines = bubbles.map(el => el.innerText.trim()).filter(Boolean);
+    const blob = new Blob(["THE POST chat export\n" + (activeChatUser.displayName || "Friend") + "\n\n" + lines.join("\n\n")], {type:"text/plain;charset=utf-8"});
+    const url = URL.createObjectURL(blob); const a = document.createElement("a");
+    a.href = url; a.download = "the-post-chat-" + activeChatId + ".txt"; document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    showToast("Exported the messages currently loaded in this chat."); return;
+  }
+
+  if (setting === "Block contact") {
+    const blocked = getChatPref("blocked", "false") === "true";
+    if (!blocked && !confirm("Block this contact on this browser only? This does not block them on your account or other devices.")) return;
+    setChatPref("blocked", !blocked);
+    showToast(!blocked ? "Contact hidden locally on this browser. Account-wide blocking needs a Firestore block feature." : "Local block removed."); return;
+  }
+
+  if (setting === "Report contact") {
+    const reason = prompt("Describe why you want to report this contact:");
+    if (reason === null || !reason.trim()) return;
+    const report = "THE POST report\nReported user: " + (activeChatUser.displayName || activeChatUser.id) + "\nUser ID: " + activeChatUser.id + "\nReason: " + reason.trim();
+    const blob = new Blob([report], {type:"text/plain;charset=utf-8"}); const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = "the-post-report.txt"; document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    showToast("Report file prepared. It has not been sent to THE POST."); return;
+  }
+
+  if (setting === "Clear chat") {
+    showSettingsInfo("Clear chat", "Cloud message deletion is currently disabled by your Firestore security rules (messages cannot be deleted). To avoid losing data, this button does not delete anything. A secure clear-chat feature needs a deliberate rules and backend change."); return;
+  }
 };
 // ========================================
 // THE POST - WEBRTC AUDIO / VIDEO CALLING
@@ -1834,6 +1989,7 @@ window.startVideoCall = () => startPostCall("video");
 
     switchView("chatsView");
    paintChatHeader();
+    $("chatMessages").style.background = getChatPref("wallpaper", "#ffffff");
     $("chatMessages").innerHTML =
       '<div class="empty">Loading conversation...</div>';
     $("chatText").disabled = false;
@@ -1877,7 +2033,23 @@ function listenToChatMessages(chatId) {
         return;
       }
 
-      $("chatMessages").innerHTML = snapshot.docs.map(messageDoc => {
+      if (getChatPref("locked", "false") === "true") {
+        $("chatMessages").innerHTML = '<div class="empty">This chat view is locked on this browser. Open Chat settings → Chat lock to unlock.</div>';
+        $("chatText").disabled = true; $("sendMessageButton").disabled = true; $("messageImageInput").disabled = true;
+        return;
+      }
+      $("chatText").disabled = false; $("sendMessageButton").disabled = false; $("messageImageInput").disabled = false;
+      const expiryDays = Number(getChatPref("expiryDays", "0"));
+      const visibleDocs = snapshot.docs.filter(messageDoc => {
+        if (!expiryDays) return true;
+        const created = messageDoc.data().createdAt?.toDate?.();
+        return !created || Date.now() - created.getTime() < expiryDays * 86400000;
+      });
+      if (!visibleDocs.length) {
+        $("chatMessages").innerHTML = '<div class="empty">No messages to show. Older messages may be hidden by this browser’s disappearing-message preference.</div>';
+        return;
+      }
+      $("chatMessages").innerHTML = visibleDocs.map(messageDoc => {
         const message = messageDoc.data();
         const mine = message.senderId === currentUser.uid;
         const date = message.createdAt?.toDate
