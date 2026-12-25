@@ -1401,16 +1401,423 @@ window.showChatSetting = function (setting) {
   $("chatSettingsPanel").hidden = true;
   showToast(setting + " — feature setup will be connected next.");
 };
+// ========================================
+// THE POST - WEBRTC AUDIO / VIDEO CALLING
+// ========================================
 
-window.startAudioCall = function () {
-  if (!activeChatUser) return;
-  showToast("Audio calling requires the WebRTC calling system.");
+let postPc = null;
+let postCallId = null;
+let postCallUnsub = null;
+let postCandidateUnsub = null;
+let postIncomingUnsub = null;
+let postLocalStream = null;
+let postCallRole = null;
+let postRemoteUid = null;
+let postCallType = "audio";
+let postIceQueue = [];
+let postRemoteIceQueue = [];
+
+const postRtcConfig = {
+  iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" }
+  ]
 };
 
-window.startVideoCall = function () {
-  if (!activeChatUser) return;
-  showToast("Video calling requires the WebRTC calling system.");
-};
+function ensureCallUI() {
+  if ($("postCallOverlay")) return;
+
+  const el = document.createElement("div");
+  el.id = "postCallOverlay";
+
+  el.style.cssText = `
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    background:#101827ee;
+    color:white;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  `;
+
+  el.innerHTML = `
+    <div style="width:min(520px,100%);background:#182235;border-radius:20px;padding:22px;text-align:center">
+      <h2 id="postCallHeading">Calling...</h2>
+      <p id="postCallStatus">Connecting...</p>
+
+      <video id="postRemoteVideo" autoplay playsinline
+        style="width:100%;max-height:45vh;background:#050505;border-radius:12px;display:none">
+      </video>
+
+      <video id="postLocalVideo" autoplay muted playsinline
+        style="width:110px;height:145px;object-fit:cover;background:#050505;border-radius:12px;display:none">
+      </video>
+
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:18px">
+        <button id="postAcceptCall">Accept</button>
+        <button id="postRejectCall">Reject</button>
+        <button id="postEndCall">End Call</button>
+      </div>
+    </div>
+  `;
+
+  document.body.append(el);
+
+  $("postAcceptCall").onclick = acceptPostCall;
+  $("postRejectCall").onclick = () => closePostCall("rejected");
+  $("postEndCall").onclick = () => closePostCall("ended");
+}
+
+function showPostCall(title, status, incoming = false) {
+  ensureCallUI();
+
+  $("postCallOverlay").style.display = "flex";
+  $("postCallHeading").textContent = title;
+  $("postCallStatus").textContent = status;
+
+  $("postAcceptCall").style.display = incoming ? "inline-block" : "none";
+  $("postRejectCall").style.display = incoming ? "inline-block" : "none";
+  $("postEndCall").style.display = incoming ? "none" : "inline-block";
+}
+
+async function addPostIceCandidate(candidate) {
+  if (!postCallId || !postCallRole) {
+    postIceQueue.push(candidate);
+    return;
+  }
+
+  const side = postCallRole === "caller"
+    ? "callerCandidates"
+    : "calleeCandidates";
+
+  await addDoc(
+    collection(db, "calls", postCallId, side),
+    {
+      candidate: candidate.toJSON(),
+      senderId: currentUser.uid,
+      createdAt: serverTimestamp()
+    }
+  );
+}
+
+async function flushPostIceQueue() {
+  for (const candidate of postIceQueue.splice(0)) {
+    await addPostIceCandidate(candidate);
+  }
+}
+
+async function addRemotePostCandidate(candidate) {
+  if (!postPc || !postPc.remoteDescription) {
+    postRemoteIceQueue.push(candidate);
+    return;
+  }
+
+  await postPc.addIceCandidate(new RTCIceCandidate(candidate));
+}
+
+async function flushRemotePostIceQueue() {
+  for (const candidate of postRemoteIceQueue.splice(0)) {
+    await addRemotePostCandidate(candidate);
+  }
+}
+
+function watchPostCandidates(side) {
+  if (postCandidateUnsub) postCandidateUnsub();
+
+  postCandidateUnsub = onSnapshot(
+    collection(db, "calls", postCallId, side),
+    snapshot => {
+      snapshot.docChanges().forEach(change => {
+        if (change.type !== "added") return;
+
+        const data = change.doc.data();
+
+        if (data.senderId === currentUser.uid || !data.candidate) return;
+
+        addRemotePostCandidate(data.candidate).catch(console.error);
+      });
+    },
+    error => showToast("Call signaling error: " + error.message)
+  );
+}
+
+async function createPostPeer() {
+  postPc = new RTCPeerConnection(postRtcConfig);
+
+  postPc.onicecandidate = event => {
+    if (event.candidate) {
+      addPostIceCandidate(event.candidate).catch(error => {
+        showToast("Network signaling failed: " + error.message);
+      });
+    }
+  };
+
+  postPc.ontrack = event => {
+    const video = $("postRemoteVideo");
+    video.srcObject = event.streams[0];
+
+    video.style.display =
+      event.streams[0].getVideoTracks().length ? "block" : "none";
+
+    video.play().catch(() => {});
+  };
+
+  postPc.onconnectionstatechange = () => {
+    if (!postPc) return;
+
+    if (postPc.connectionState === "connected") {
+      $("postCallStatus").textContent = "Connected";
+    }
+
+    if (["failed", "disconnected"].includes(postPc.connectionState)) {
+      $("postCallStatus").textContent =
+        "Connection problem. TURN server may be required.";
+    }
+  };
+
+  postLocalStream.getTracks().forEach(track => {
+    postPc.addTrack(track, postLocalStream);
+  });
+
+  if (postLocalStream.getVideoTracks().length) {
+    $("postLocalVideo").srcObject = postLocalStream;
+    $("postLocalVideo").style.display = "block";
+  }
+}
+
+async function startPostCall(type) {
+  if (!currentUser || !activeChatUser) {
+    showToast("Open a friend's chat first.");
+    return;
+  }
+
+  if (postPc || postCallId) {
+    showToast("A call is already active.");
+    return;
+  }
+
+  try {
+    postCallType = type;
+    postCallRole = "caller";
+    postRemoteUid = activeChatUser.id;
+
+    showPostCall(
+      type === "video" ? "Video calling..." : "Audio calling...",
+      "Requesting microphone/camera..."
+    );
+
+    postLocalStream = await navigator.mediaDevices.getUserMedia({
+      audio: true,
+      video: type === "video"
+    });
+
+    await createPostPeer();
+
+    const offer = await postPc.createOffer();
+    await postPc.setLocalDescription(offer);
+
+    const ref = await addDoc(collection(db, "calls"), {
+      callerId: currentUser.uid,
+      calleeId: postRemoteUid,
+      callerName: profileData.displayName ||
+        currentUser.displayName || "THE POST user",
+      type,
+      offer: {
+        type: offer.type,
+        sdp: offer.sdp
+      },
+      status: "ringing",
+      createdAt: serverTimestamp()
+    });
+
+    postCallId = ref.id;
+
+    await flushPostIceQueue();
+
+    watchPostCandidates("calleeCandidates");
+
+    postCallUnsub = onSnapshot(ref, async snap => {
+      if (!snap.exists()) return;
+
+      const data = snap.data();
+
+      if (
+        data.answer &&
+        postPc &&
+        postPc.signalingState === "have-local-offer"
+      ) {
+        await postPc.setRemoteDescription(
+          new RTCSessionDescription(data.answer)
+        );
+
+        await flushRemotePostIceQueue();
+      }
+
+      if (["rejected", "ended", "missed"].includes(data.status)) {
+        await cleanupPostCall();
+      }
+    });
+
+    $("postCallStatus").textContent = "Ringing...";
+
+  } catch (error) {
+    await cleanupPostCall();
+    showToast("Could not start call: " + error.message);
+  }
+}
+
+window.startAudioCall = () => startPostCall("audio");
+window.startVideoCall = () => startPostCall("video");
+
+async function acceptPostCall() {
+  try {
+    if (!postCallId || postCallRole !== "callee") return;
+
+    $("postCallStatus").textContent = "Starting microphone/camera...";
+
+    postLocalStream = await navigator.mediaDevices.getUserMedia({
+      audio: true,
+      video: postCallType === "video"
+    });
+
+    await createPostPeer();
+
+    const ref = doc(db, "calls", postCallId);
+    const snap = await getDoc(ref);
+
+    if (!snap.exists()) {
+      throw new Error("Call no longer exists.");
+    }
+
+    await postPc.setRemoteDescription(
+      new RTCSessionDescription(snap.data().offer)
+    );
+
+    await flushRemotePostIceQueue();
+
+    const answer = await postPc.createAnswer();
+    await postPc.setLocalDescription(answer);
+
+    await updateDoc(ref, {
+      answer: {
+        type: answer.type,
+        sdp: answer.sdp
+      },
+      status: "accepted",
+      updatedAt: serverTimestamp()
+    });
+
+    await flushPostIceQueue();
+
+    watchPostCandidates("callerCandidates");
+
+    $("postCallStatus").textContent = "Connecting...";
+
+  } catch (error) {
+    showToast("Could not accept call: " + error.message);
+    await closePostCall("rejected");
+  }
+}
+
+async function cleanupPostCall() {
+  if (postCallUnsub) {
+    postCallUnsub();
+    postCallUnsub = null;
+  }
+
+  if (postCandidateUnsub) {
+    postCandidateUnsub();
+    postCandidateUnsub = null;
+  }
+
+  if (postPc) {
+    postPc.close();
+    postPc = null;
+  }
+
+  if (postLocalStream) {
+    postLocalStream.getTracks().forEach(track => track.stop());
+    postLocalStream = null;
+  }
+
+  if ($("postRemoteVideo")) {
+    $("postRemoteVideo").srcObject = null;
+    $("postRemoteVideo").style.display = "none";
+  }
+
+  if ($("postLocalVideo")) {
+    $("postLocalVideo").srcObject = null;
+    $("postLocalVideo").style.display = "none";
+  }
+
+  if ($("postCallOverlay")) {
+    $("postCallOverlay").style.display = "none";
+  }
+
+  postCallId = null;
+  postCallRole = null;
+  postRemoteUid = null;
+  postIceQueue = [];
+  postRemoteIceQueue = [];
+}
+
+async function closePostCall(status = "ended") {
+  const id = postCallId;
+
+  try {
+    if (id && currentUser) {
+      await updateDoc(doc(db, "calls", id), {
+        status,
+        updatedAt: serverTimestamp()
+      });
+    }
+  } catch (error) {
+    console.warn("Call status update failed:", error);
+  }
+
+  await cleanupPostCall();
+}
+
+function listenPostIncomingCalls() {
+  if (postIncomingUnsub) postIncomingUnsub();
+
+  if (!currentUser) return;
+
+  postIncomingUnsub = onSnapshot(
+    query(
+      collection(db, "calls"),
+      where("calleeId", "==", currentUser.uid),
+      where("status", "==", "ringing"),
+      limit(1)
+    ),
+    snapshot => {
+      if (snapshot.empty || postPc || postCallId) return;
+
+      const callDoc = snapshot.docs[0];
+      const data = callDoc.data();
+
+      postCallId = callDoc.id;
+      postCallRole = "callee";
+      postRemoteUid = data.callerId;
+      postCallType = data.type || "audio";
+
+      showPostCall(
+        (data.callerName || "Friend") + " is calling",
+        postCallType === "video"
+          ? "Incoming video call"
+          : "Incoming audio call",
+        true
+      );
+
+      watchPostCandidates("callerCandidates");
+    },
+    error => console.error("Incoming call error:", error)
+  );
+}
+window.startAudioCall = () => startPostCall("audio");
+window.startVideoCall = () => startPostCall("video");
   window.openChat = async function (otherUid) {
   if (!currentUser || !otherUid || otherUid === currentUser.uid) return;
 
@@ -1819,7 +2226,7 @@ window.addComment=async function(event,postId){
 function startRequestsListener(){if(requestsUnsubscribe)requestsUnsubscribe();const q=query(collection(db,"friendRequests"),where("recipientId","==",currentUser.uid));requestsUnsubscribe=onSnapshot(q,()=>refreshFriendLists(),error=>{$("incomingRequests").innerHTML='<div class="notice">Could not load friend requests: '+esc(error.message)+'</div>'})}
 async function initializeProfile(user){const userRef=doc(db,"users",user.uid);let snap=await getDoc(userRef);if(!snap.exists()){const name=user.displayName||user.email?.split("@")[0]||"THE POST user";await setDoc(userRef,{uid:user.uid,displayName:name,displayNameLower:name.toLowerCase(),bio:"",photoURL:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});snap=await getDoc(userRef)}profileData=snap.data()||{};if(!profileData.displayName){profileData.displayName=user.displayName||user.email?.split("@")[0]||"THE POST user";profileData.displayNameLower=profileData.displayName.toLowerCase()}if(!pendingSignupId){const id=profileData.publicId||suggestedPublicId(profileData.displayName,user.uid);await claimPublicId(user.uid,id,{displayName:profileData.displayName,displayNameLower:profileData.displayNameLower||profileData.displayName.toLowerCase()},authKeyFromUser(user,id));snap=await getDoc(userRef);profileData=snap.data()||profileData}const privateSnap=await getDoc(doc(db,"userPrivate",user.uid));profileData.contactEmail=privateSnap.exists()?privateSnap.data().contactEmail:(profileData.contactEmail||user.email||"");paintProfile();$("profileName").value=profileData.displayName||"";$("profileBio").value=profileData.bio||""}
 function paintProfile(){const name=profileData.displayName||currentUser?.displayName||"My profile",photo=profileData.photoURL||currentUser?.photoURL||"",avatar=photo?'<img src="'+esc(photo)+'" alt="">':esc(name.charAt(0).toUpperCase());$("sideName").textContent=name;["topAvatar","sideAvatar","composerAvatar","profileAvatar","profileComposerAvatar"].forEach(id=>{if($(id))$(id).innerHTML=avatar});$("profileDisplayName").textContent=name;$("profileEmail").textContent=profileData.publicId?"@"+profileData.publicId:"";const details=[["THE POST ID",profileData.publicId?"@"+profileData.publicId:""],["Bio",profileData.bio],["City",profileData.city],["Work",profileData.work],["Education",profileData.education],["Website",profileData.website],["Birthday",profileData.birthday],["Relationship status",profileData.relationship]].filter(([,value])=>String(value||"").trim());$("profileDetails").innerHTML="<h3>About</h3>"+(details.length?details.map(([label,value])=>'<div class="profile-info-row"><strong>'+esc(label)+':</strong> '+esc(value)+'</div>').join(""):'<div class="profile-info-row">Add some details about yourself.</div>');paintProfileCounts();renderOwnProfileTab()}
-onAuthStateChanged(auth,async user=>{currentUser=user;if(user){$("siteHeader").style.display="none";$("home").style.display="none";$("features").style.display="none";$("auth").style.display="none";$("siteFooter").style.display="none";$("socialApp").style.display="block";try{await initializeProfile(user);startFeed();startStories();startRequestsListener();await refreshFriendLists();switchView("feedView");loadPeople("")}catch(error){showToast("Could not load your profile: "+error.message)}}else{$("socialApp").style.display="none";$("siteHeader").style.display="flex";$("home").style.display="block";$("features").style.display="grid";$("auth").style.display="none";$("siteFooter").style.display="block";if(feedUnsubscribe)feedUnsubscribe();if(storiesUnsubscribe)storiesUnsubscribe();if(ownPostsUnsubscribe)ownPostsUnsubscribe();if(requestsUnsubscribe)requestsUnsubscribe();feedUnsubscribe=null;ownPostsUnsubscribe=null;requestsUnsubscribe=null;for(const unsubscribe of commentUnsubs.values())unsubscribe();commentUnsubs.clear();for(const unsubscribe of countUnsubs.values())unsubscribe();countUnsubs.clear();currentUser=null}});
+onAuthStateChanged(auth,async user=>{currentUser=user;if(user){$("siteHeader").style.display="none";$("home").style.display="none";$("features").style.display="none";$("auth").style.display="none";$("siteFooter").style.display="none";$("socialApp").style.display="block";try{await initializeProfile(user);listenPostIncomingCalls();startFeed();startStories();startRequestsListener();await refreshFriendLists();switchView("feedView");loadPeople("")}catch(error){showToast("Could not load your profile: "+error.message)}}else{$("socialApp").style.display="none";$("siteHeader").style.display="flex";$("home").style.display="block";$("features").style.display="grid";$("auth").style.display="none";$("siteFooter").style.display="block";if(feedUnsubscribe)feedUnsubscribe();if(storiesUnsubscribe)storiesUnsubscribe();if(ownPostsUnsubscribe)ownPostsUnsubscribe();if(requestsUnsubscribe)requestsUnsubscribe();feedUnsubscribe=null;ownPostsUnsubscribe=null;requestsUnsubscribe=null;for(const unsubscribe of commentUnsubs.values())unsubscribe();commentUnsubs.clear();for(const unsubscribe of countUnsubs.values())unsubscribe();countUnsubs.clear();currentUser=null}});
 window.logout=async()=>{try{await signOut(auth)}catch(error){showToast(error.message)}};
 /* Smooth Reel Navigation */
 (function () {
