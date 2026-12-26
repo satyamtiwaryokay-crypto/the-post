@@ -1630,7 +1630,7 @@ function ensureCallUI() {
   el.innerHTML = `
     <section class="post-call-window" role="dialog" aria-modal="true" aria-label="THE POST call">
       <header class="post-call-topbar">
-        <div class="post-call-brand"><span class="post-call-brand-mark">P</span><b>THE POST</b></div>
+        <div class="post-call-brand"><b>THE POST</b></div>
         <div class="post-call-encryption"><span>♙</span> End-to-end encrypted</div>
         <button class="post-call-window-close" id="postCallWindowClose" aria-label="Close call window">×</button>
       </header>
@@ -1665,7 +1665,7 @@ function ensureCallUI() {
     #postCallOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(24,30,24,.48);backdrop-filter:blur(9px);color:#202b25;font-family:inherit}
     .post-call-window{width:min(960px,96vw);height:min(700px,92vh);min-height:480px;background:#fffdf9;border:1px solid #eee6da;border-radius:22px;box-shadow:0 26px 90px rgba(65,48,24,.25);display:flex;flex-direction:column;overflow:hidden}
     .post-call-topbar{height:64px;flex:0 0 64px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #eee6da;background:linear-gradient(90deg,#fff8ef,#f4fbf3);position:relative}
-    .post-call-brand{display:flex;align-items:center;gap:10px;font-size:15px;color:#202b25;letter-spacing:.2px}.post-call-brand-mark{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#f06416 0 50%,#168044 50%);color:#fff;font-weight:900;box-shadow:0 3px 9px #0002}
+    .post-call-brand{display:flex;align-items:center;gap:0;font-size:16px;color:#e85b0b;letter-spacing:.25px;font-weight:800}.post-call-brand b{color:#e85b0b;font-weight:900}
     .post-call-encryption{position:absolute;left:50%;transform:translateX(-50%);font-size:12px;color:#74766f;white-space:nowrap}.post-call-window-close{width:34px;height:34px;border:0;border-radius:50%;background:#f3eee6;color:#5f625b;font-size:23px;cursor:pointer;line-height:1}.post-call-window-close:hover{background:#eee4d7}
     .post-call-main{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#fff 0,#fffaf2 58%,#f1f7ed 100%)}
     .post-call-person{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:2}.post-call-avatar{width:122px;height:122px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffead8,#e4f2e4);color:#168044;font-size:43px;font-weight:800;border:5px solid #fff;box-shadow:0 0 0 1px #eee6da,0 12px 32px #4d65301c}.post-call-name{font-size:27px;font-weight:800;color:#202b25}.post-call-status{font-size:15px;color:#74766f}.post-call-status:before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 1px 0;border-radius:50%;background:#f06416;box-shadow:0 0 0 4px #f064161a}
