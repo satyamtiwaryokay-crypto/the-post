@@ -864,15 +864,22 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: calc(100% - 28px);
-  max-width: 720px;
+  width: min(560px, calc(100% - 48px)) !important;
+  max-width: 560px !important;
   min-height: 62px;
-  margin: 0 auto 12px;
+  margin: 0 auto 12px !important;
+  box-sizing: border-box;
   padding: 8px 10px;
   border: 1px solid #e8e2d8;
   border-radius: 999px;
   background: #fffefa;
   box-shadow: 0 3px 14px rgba(64, 54, 35, .08);
+}
+@media (max-width: 600px) {
+  .chat-form.post-chat-composer {
+    width: calc(100% - 24px) !important;
+    max-width: 560px !important;
+  }
 }
 .post-chat-composer .post-chat-attach,
 .post-chat-composer .post-chat-mic {
@@ -1222,8 +1229,7 @@ select:focus-visible {
     <form class="chat-form post-chat-composer" id="chatForm">
       <label class="photo-picker icon-picker post-chat-attach" title="Attach photo" aria-label="Attach photo">
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M7 12.5 14.2 5.3a4 4 0 0 1 5.7 5.7l-8.5 8.5a6 6 0 0 1-8.5-8.5l8.2-8.2"/>
-          <path d="m8.5 14 7.1-7.1"/>
+          <path d="M12 5v14M5 12h14"/>
         </svg>
         <input id="messageImageInput" type="file" accept="image/*" capture="environment" disabled>
       </label>
