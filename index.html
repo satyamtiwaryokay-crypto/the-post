@@ -1244,8 +1244,9 @@ select:focus-visible {
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 5v14M5 12h14"/>
         </svg>
-        <input id="messageImageInput" type="file" accept="image/*" capture="environment" disabled>
+        <input id="messageImageInput" type="file" accept="image/*" disabled>
       </label>
+      <input id="messageCameraInput" type="file" accept="image/*" capture="environment" hidden disabled>
       <button class="post-chat-camera" id="chatCameraButton" type="button"
         title="Open camera" aria-label="Open camera"
         onclick="openChatCamera()">
@@ -1704,12 +1705,12 @@ window.showChatSetting = async function (setting) {
       if (!confirm("Lock this chat view on this browser? This is a simple screen lock, not encryption or account-level security.")) return;
       setChatPref("locked", "true");
       messagesEl.innerHTML = '<div class="empty">This chat view is locked on this browser. Open Chat settings → Chat lock to unlock.</div>';
-      $("chatText").disabled = true; $("sendMessageButton").disabled = true; $("messageImageInput").disabled = true;
+      $("chatText").disabled = true; $("sendMessageButton").disabled = true; $("messageImageInput").disabled = true; $("messageCameraInput").disabled = true;
       showToast("Chat view locked on this browser.");
     } else {
       if (!confirm("Unlock this chat view?")) return;
       setChatPref("locked", "false");
-      $("chatText").disabled = false; $("sendMessageButton").disabled = false; $("messageImageInput").disabled = false;
+      $("chatText").disabled = false; $("sendMessageButton").disabled = false; $("messageImageInput").disabled = false; $("messageCameraInput").disabled = false;
       listenToChatMessages(activeChatId); showToast("Chat view unlocked.");
     }
     return;
@@ -2396,7 +2397,7 @@ window.startVideoCall = () => startPostCall("video");
       '<div class="empty">Loading conversation...</div>';
     $("chatText").disabled = false;
     $("sendMessageButton").disabled = false;
-    $("messageImageInput").disabled = false;
+    $("messageImageInput").disabled = false; $("messageCameraInput").disabled = false;
 
     const chatRef = doc(db, "chats", activeChatId);
     const chatSnap = await getDoc(chatRef);
@@ -2437,10 +2438,10 @@ function listenToChatMessages(chatId) {
 
       if (getChatPref("locked", "false") === "true") {
         $("chatMessages").innerHTML = '<div class="empty">This chat view is locked on this browser. Open Chat settings → Chat lock to unlock.</div>';
-        $("chatText").disabled = true; $("sendMessageButton").disabled = true; $("messageImageInput").disabled = true;
+        $("chatText").disabled = true; $("sendMessageButton").disabled = true; $("messageImageInput").disabled = true; $("messageCameraInput").disabled = true;
         return;
       }
-      $("chatText").disabled = false; $("sendMessageButton").disabled = false; $("messageImageInput").disabled = false;
+      $("chatText").disabled = false; $("sendMessageButton").disabled = false; $("messageImageInput").disabled = false; $("messageCameraInput").disabled = false;
       const expiryDays = Number(getChatPref("expiryDays", "0"));
       const visibleDocs = snapshot.docs.filter(messageDoc => {
         if (!expiryDays) return true;
@@ -2944,11 +2945,25 @@ let postChatCameraStream = null;
 window.closeChatCamera = function(){
   const modal = document.getElementById("postChatCameraModal");
   const video = document.getElementById("postChatCameraVideo");
-  if (postChatCameraStream) { postChatCameraStream.getTracks().forEach(track => track.stop()); postChatCameraStream = null; }
+  if (postChatCameraStream) {
+    postChatCameraStream.getTracks().forEach(track => track.stop());
+    postChatCameraStream = null;
+  }
   if (video) video.srcObject = null;
   if (modal) { modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); }
 };
+
+// Mobile opens the phone's native camera. Desktop keeps its webcam preview.
 window.openChatCamera = async function(){
+  const isMobileDevice = /Android|iPhone|iPad|iPod|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 1 && window.matchMedia("(max-width: 900px)").matches);
+  if (isMobileDevice) {
+    const cameraInput = document.getElementById("messageCameraInput");
+    if (!cameraInput) { showToast("Camera option is unavailable."); return; }
+    cameraInput.value = "";
+    cameraInput.click();
+    return;
+  }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     showToast("Camera is not supported in this browser. Please use HTTPS and allow camera access.");
     return;
@@ -2968,8 +2983,20 @@ window.openChatCamera = async function(){
     else showToast("Could not open camera: " + error.message);
   }
 };
+document.getElementById("messageCameraInput").addEventListener("change", event => {
+  const cameraInput = event.target;
+  if (!cameraInput.files || !cameraInput.files.length) return;
+  const targetInput = document.getElementById("messageImageInput");
+  const transfer = new DataTransfer();
+  Array.from(cameraInput.files).forEach(file => transfer.items.add(file));
+  targetInput.files = transfer.files;
+  targetInput.dispatchEvent(new Event("change", {bubbles:true}));
+  cameraInput.value = "";
+});
 document.getElementById("postChatCameraClose").addEventListener("click", closeChatCamera);
-document.getElementById("postChatCameraModal").addEventListener("click", event => { if (event.target.id === "postChatCameraModal") closeChatCamera(); });
+document.getElementById("postChatCameraModal").addEventListener("click", event => {
+  if (event.target.id === "postChatCameraModal") closeChatCamera();
+});
 document.getElementById("postChatCameraCapture").addEventListener("click", () => {
   const video = document.getElementById("postChatCameraVideo");
   if (!video.videoWidth || !video.videoHeight) { showToast("Camera is not ready. Try again."); return; }
@@ -2989,6 +3016,7 @@ document.getElementById("postChatCameraCapture").addEventListener("click", () =>
 </script>
 </body>
 </html>
+As this conversation gets longer, ChatGPT may lose track of details from earlier in the chat. Upgrade for more context in every conversation.
 
 
 
