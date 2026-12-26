@@ -1883,7 +1883,9 @@ async function startPostCall(type) {
     const offer = await postPc.createOffer();
     await postPc.setLocalDescription(offer);
 
-    const ref = await addDoc(collection(db, "calls"), {
+    // Create a known call reference and write the invitation to Firestore.
+    const ref = doc(collection(db, "calls"));
+    const callPayload = {
       callerId: currentUser.uid,
       calleeId: postRemoteUid,
       callerName: profileData.displayName ||
@@ -1895,18 +1897,22 @@ async function startPostCall(type) {
       },
       status: "ringing",
       createdAt: serverTimestamp()
-    });
+    };
 
+    if (typeof postRemoteUid !== "string" || !postRemoteUid ||
+        postRemoteUid === currentUser.uid) {
+      throw new Error("Friend account ID is invalid. Reopen your friend's chat and try again.");
+    }
+
+    await setDoc(ref, callPayload);
     postCallId = ref.id;
 
-    await flushPostIceQueue();
-
-    watchPostCandidates("calleeCandidates");
-
-    // Start ringing BEFORE subscribing. This prevents a fast accept event
-    // from being handled first and then accidentally restarting the ringtone.
+    // Show ringing only after Firestore confirms the invitation write.
     $("postCallStatus").textContent = "Ringing...";
     startPostRingtone("outgoing");
+
+    await flushPostIceQueue();
+    watchPostCandidates("calleeCandidates");
 
     postCallUnsub = onSnapshot(ref, async snap => {
       if (!snap.exists()) return;
@@ -1940,8 +1946,9 @@ async function startPostCall(type) {
     });
 
   } catch (error) {
+    console.error("THE POST call creation failed:", error);
     await cleanupPostCall();
-    showToast("Could not start call: " + error.message);
+    showToast("Could not start call: " + (error?.message || String(error)));
   }
 }
 
@@ -2074,72 +2081,80 @@ async function closePostCall(status = "ended") {
 }
 
 function listenPostIncomingCalls() {
-  if (postIncomingUnsub) postIncomingUnsub();
+  if (postIncomingUnsub) {
+    postIncomingUnsub();
+    postIncomingUnsub = null;
+  }
+
   if (!currentUser) return;
 
-  // Query only by calleeId. Filtering status in the browser avoids requiring
-  // a composite Firestore index for calleeId + status.
+  // Single-field query avoids the composite index needed by calleeId + status.
   const incomingQuery = query(
     collection(db, "calls"),
     where("calleeId", "==", currentUser.uid)
   );
 
-  postIncomingUnsub = onSnapshot(incomingQuery, snapshot => {
-    if (postPc || postCallId) return;
+  postIncomingUnsub = onSnapshot(
+    incomingQuery,
+    snapshot => {
+      if (postPc || postCallId) return;
 
-    const callDoc = snapshot.docs.find(item => {
-      const call = item.data();
-      return call.status === "ringing" && call.callerId !== currentUser.uid;
-    });
+      const callDoc = snapshot.docs.find(item => {
+        const call = item.data();
+        return call.status === "ringing" &&
+          call.callerId !== currentUser.uid;
+      });
 
-    if (!callDoc) {
-      if (postCallRole === "callee") stopPostRingtone();
-      return;
+      if (!callDoc) return;
+
+      const data = callDoc.data();
+      postCallId = callDoc.id;
+      postCallRole = "callee";
+      postRemoteUid = data.callerId;
+      postCallType = data.type === "video" ? "video" : "audio";
+
+      showPostCall(
+        (data.callerName || "Friend") + " is calling",
+        postCallType === "video"
+          ? "Incoming video call"
+          : "Incoming audio call",
+        true
+      );
+
+      if (postCallStateUnsub) postCallStateUnsub();
+      postCallStateUnsub = onSnapshot(
+        doc(db, "calls", postCallId),
+        async callSnap => {
+          if (!callSnap.exists()) {
+            await cleanupPostCall();
+            return;
+          }
+
+          const callData = callSnap.data();
+          if (["ended", "rejected", "missed"].includes(callData.status)) {
+            await cleanupPostCall();
+            return;
+          }
+
+          if (callData.status === "accepted" && $("postCallStatus")) {
+            stopPostRingtone();
+            $("postCallStatus").textContent = "Connecting...";
+          }
+        },
+        error => {
+          console.error("Call status listener error:", error);
+          showToast("Call status error: " + error.message);
+        }
+      );
+
+      watchPostCandidates("callerCandidates");
+      startPostRingtone("incoming");
+    },
+    error => {
+      console.error("Incoming call listener error:", error);
+      showToast("Incoming call listener error: " + error.message);
     }
-
-    const data = callDoc.data();
-    postCallId = callDoc.id;
-    postCallRole = "callee";
-    postRemoteUid = data.callerId;
-    postCallType = data.type === "video" ? "video" : "audio";
-
-    showPostCall(
-      (data.callerName || "Friend") + " is calling",
-      postCallType === "video" ? "Incoming video call" : "Incoming audio call",
-      true
-    );
-
-    // Listen to this exact call so either side sees a hang-up immediately.
-    if (postCallStateUnsub) postCallStateUnsub();
-    postCallStateUnsub = onSnapshot(
-      doc(db, "calls", postCallId),
-      async callSnap => {
-        if (!callSnap.exists()) {
-          await cleanupPostCall();
-          return;
-        }
-        const callData = callSnap.data();
-        if (["ended", "rejected", "missed"].includes(callData.status)) {
-          await cleanupPostCall();
-          return;
-        }
-        if (callData.status === "accepted" && $("postCallStatus")) {
-          stopPostRingtone();
-          $("postCallStatus").textContent = "Connecting...";
-        }
-      },
-      error => {
-        console.error("Call status listener error:", error);
-        showToast("Call status error: " + error.message);
-      }
-    );
-
-    watchPostCandidates("callerCandidates");
-    startPostRingtone("incoming");
-  }, error => {
-    console.error("Incoming call listener failed:", error);
-    showToast("Incoming call error: " + error.message);
-  });
+  );
 }
 window.startAudioCall = () => startPostCall("audio");
 window.startVideoCall = () => startPostCall("video");
