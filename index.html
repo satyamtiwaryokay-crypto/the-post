@@ -2079,21 +2079,30 @@ function listenPostIncomingCalls() {
 
   if (!currentUser) return;
 
+  // Listen by calleeId only. Filtering status in the client avoids requiring
+  // a composite Firestore index for calleeId + status.
   postIncomingUnsub = onSnapshot(
     query(
       collection(db, "calls"),
       where("calleeId", "==", currentUser.uid),
-      where("status", "==", "ringing"),
-      limit(1)
+      limit(30)
     ),
     snapshot => {
-      if (snapshot.empty) {
+      const ringingCalls = snapshot.docs
+        .filter(callDoc => callDoc.data().status === "ringing")
+        .sort((a, b) => {
+          const at = a.data().createdAt?.toMillis?.() || 0;
+          const bt = b.data().createdAt?.toMillis?.() || 0;
+          return bt - at;
+        });
+
+      if (!ringingCalls.length) {
         if (postCallRole === "callee") stopPostRingtone();
         return;
       }
       if (postPc || postCallId) return;
 
-      const callDoc = snapshot.docs[0];
+      const callDoc = ringingCalls[0];
       const data = callDoc.data();
 
       postCallId = callDoc.id;
@@ -2138,7 +2147,10 @@ function listenPostIncomingCalls() {
       watchPostCandidates("callerCandidates");
       startPostRingtone("incoming");
     },
-    error => console.error("Incoming call error:", error)
+    error => {
+      console.error("Incoming call error:", error);
+      showToast("Incoming call listener failed: " + (error.message || "Check Firestore Rules"));
+    }
   );
 }
 window.startAudioCall = () => startPostCall("audio");
