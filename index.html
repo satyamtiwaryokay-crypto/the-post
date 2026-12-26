@@ -1901,17 +1901,23 @@ async function startPostCall(type) {
 
     watchPostCandidates("calleeCandidates");
 
+    // Start ringing BEFORE subscribing. This prevents a fast accept event
+    // from being handled first and then accidentally restarting the ringtone.
+    $("postCallStatus").textContent = "Ringing...";
+    startPostRingtone("outgoing");
+
     postCallUnsub = onSnapshot(ref, async snap => {
       if (!snap.exists()) return;
 
       const data = snap.data();
 
-      // As soon as the other person accepts, stop the outgoing ringtone.
+      // Stop ringing and switch the caller UI as soon as the callee accepts.
       if (data.status === "accepted" || data.answer) {
         stopPostRingtone();
-        if ($("postCallStatus")) {
-          $("postCallStatus").textContent = "Connecting...";
-        }
+        if ($("postCallStatus")) $("postCallStatus").textContent = "Connecting...";
+        $("postAcceptCall").style.display = "none";
+        $("postRejectCall").style.display = "none";
+        $("postEndCall").style.display = "flex";
       }
 
       if (
@@ -1930,9 +1936,6 @@ async function startPostCall(type) {
         await cleanupPostCall();
       }
     });
-
-    $("postCallStatus").textContent = "Ringing...";
-    startPostRingtone("outgoing");
 
   } catch (error) {
     await cleanupPostCall();
@@ -1987,7 +1990,15 @@ async function acceptPostCall() {
 
     watchPostCandidates("callerCandidates");
 
+    // The call is now accepted: remove the incoming-call actions immediately.
+    stopPostRingtone();
     $("postCallStatus").textContent = "Connecting...";
+    $("postAcceptCall").style.display = "none";
+    $("postRejectCall").style.display = "none";
+    $("postEndCall").style.display = "flex";
+    $("postMuteButton").style.display = "flex";
+    $("postSpeakerButton").style.display = "flex";
+    $("postCameraButton").style.display = postCallType === "video" ? "flex" : "none";
 
   } catch (error) {
     showToast("Could not accept call: " + error.message);
@@ -2068,7 +2079,11 @@ function listenPostIncomingCalls() {
       limit(1)
     ),
     snapshot => {
-      if (snapshot.empty || postPc || postCallId) return;
+      if (snapshot.empty) {
+        if (postCallRole === "callee") stopPostRingtone();
+        return;
+      }
+      if (postPc || postCallId) return;
 
       const callDoc = snapshot.docs[0];
       const data = callDoc.data();
