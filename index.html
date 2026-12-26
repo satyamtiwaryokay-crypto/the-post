@@ -864,8 +864,10 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 100%;
+  width: calc(100% - 28px);
+  max-width: 720px;
   min-height: 62px;
+  margin: 0 auto 12px;
   padding: 8px 10px;
   border: 1px solid #e8e2d8;
   border-radius: 999px;
@@ -896,6 +898,34 @@ select:focus-visible {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.post-chat-composer .post-chat-camera {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  flex: 0 0 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #333b35;
+  cursor: pointer;
+}
+.post-chat-composer .post-chat-camera svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.post-chat-composer .post-chat-camera:hover {
+  background: #f6f0e5;
 }
 .post-chat-composer .post-chat-mic {
   cursor: pointer;
@@ -1195,8 +1225,16 @@ select:focus-visible {
           <path d="M7 12.5 14.2 5.3a4 4 0 0 1 5.7 5.7l-8.5 8.5a6 6 0 0 1-8.5-8.5l8.2-8.2"/>
           <path d="m8.5 14 7.1-7.1"/>
         </svg>
-        <input id="messageImageInput" type="file" accept="image/*" disabled>
+        <input id="messageImageInput" type="file" accept="image/*" capture="environment" disabled>
       </label>
+      <button class="post-chat-camera" id="chatCameraButton" type="button"
+        title="Open camera" aria-label="Open camera"
+        onclick="document.getElementById('messageImageInput').click()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 9v9a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/>
+          <circle cx="12" cy="13" r="3.5"/>
+        </svg>
+      </button>
       <button class="post-chat-mic" id="chatMicButton" type="button"
         title="Voice typing" aria-label="Voice typing" onclick="toggleChatVoiceInput()">
         <svg viewBox="0 0 24 24" aria-hidden="true">
