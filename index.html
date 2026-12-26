@@ -873,7 +873,7 @@ select:focus-visible {
   box-shadow: 0 3px 14px rgba(64, 54, 35, .08);
 }
 .post-chat-composer .post-chat-attach,
-.post-chat-composer .post-chat-emoji {
+.post-chat-composer .post-chat-mic {
   width: 36px;
   height: 36px;
   min-width: 36px;
@@ -897,14 +897,24 @@ select:focus-visible {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.post-chat-composer .post-chat-emoji {
-  font-size: 25px;
-  font-weight: 600;
-  line-height: 1;
+.post-chat-composer .post-chat-mic {
   cursor: pointer;
 }
+.post-chat-composer .post-chat-mic svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.post-chat-composer .post-chat-mic.is-listening {
+  color: #e85b0b;
+  background: #fff0e5;
+}
 .post-chat-composer .post-chat-attach:hover,
-.post-chat-composer .post-chat-emoji:hover {
+.post-chat-composer .post-chat-mic:hover {
   background: #f6f0e5;
 }
 .post-chat-composer .post-chat-input-wrap {
@@ -978,7 +988,7 @@ select:focus-visible {
     padding: 7px 8px;
   }
   .post-chat-composer .post-chat-attach,
-  .post-chat-composer .post-chat-emoji {
+  .post-chat-composer .post-chat-mic {
     width: 32px;
     height: 36px;
     min-width: 32px;
@@ -1187,8 +1197,13 @@ select:focus-visible {
         </svg>
         <input id="messageImageInput" type="file" accept="image/*" disabled>
       </label>
-      <button class="post-chat-emoji" type="button" title="Insert emoji"
-        aria-label="Insert emoji" onclick="insertChatEmoji()">☻</button>
+      <button class="post-chat-mic" id="chatMicButton" type="button"
+        title="Voice typing" aria-label="Voice typing" onclick="toggleChatVoiceInput()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9" y="2.5" width="6" height="12" rx="3"></rect>
+          <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"></path>
+        </svg>
+      </button>
       <div class="chat-input-wrap post-chat-input-wrap">
         <textarea id="chatText" maxlength="1000"
           placeholder="Type a message" disabled></textarea>
@@ -2798,17 +2813,64 @@ window.toggleReelSound = function(event, button) {
   });
 };
 
-window.insertChatEmoji = function () {
+let postChatRecognition = null;
+window.toggleChatVoiceInput = function () {
   const field = document.getElementById("chatText");
-  if (!field || field.disabled) return;
-  const emoji = "🙂";
-  const start = field.selectionStart ?? field.value.length;
-  const end = field.selectionEnd ?? field.value.length;
-  field.value = field.value.slice(0, start) + emoji + field.value.slice(end);
-  field.focus();
-  const cursor = start + emoji.length;
-  field.setSelectionRange(cursor, cursor);
-  field.dispatchEvent(new Event("input", { bubbles: true }));
+  const button = document.getElementById("chatMicButton");
+  if (!field || field.disabled || !button) return;
+
+  if (postChatRecognition) {
+    postChatRecognition.stop();
+    return;
+  }
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    showToast("Voice typing is not supported in this browser. Please use Chrome.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  postChatRecognition = recognition;
+  recognition.lang = "hi-IN";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  let finalText = "";
+  const originalText = field.value;
+
+  button.classList.add("is-listening");
+  button.title = "Stop voice typing";
+  button.setAttribute("aria-label", "Stop voice typing");
+
+  recognition.onresult = event => {
+    let interimText = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const transcript = event.results[i][0].transcript;
+      if (event.results[i].isFinal) finalText += transcript;
+      else interimText += transcript;
+    }
+    field.value = originalText + (originalText && (finalText || interimText) ? " " : "") + finalText + interimText;
+  };
+  recognition.onerror = event => {
+    if (event.error !== "no-speech" && event.error !== "aborted") {
+      showToast("Microphone error: " + event.error);
+    }
+  };
+  recognition.onend = () => {
+    postChatRecognition = null;
+    button.classList.remove("is-listening");
+    button.title = "Voice typing";
+    button.setAttribute("aria-label", "Voice typing");
+    field.focus();
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  try {
+    recognition.start();
+  } catch (error) {
+    postChatRecognition = null;
+    button.classList.remove("is-listening");
+    showToast("Could not start microphone: " + error.message);
+  }
 };
 
 </script>
