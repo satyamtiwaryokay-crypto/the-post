@@ -1039,6 +1039,16 @@ select:focus-visible {
   }
 }
 
+
+.post-chat-camera-modal{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(12,20,15,.78)}
+.post-chat-camera-modal.open{display:flex}
+.post-chat-camera-panel{width:min(560px,100%);padding:14px;border-radius:18px;background:#fffefa;box-shadow:0 18px 60px #0005}
+.post-chat-camera-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#26352d;font-size:17px}
+.post-chat-camera-heading button{width:36px;height:36px;border:0;border-radius:50%;background:#f3eee5;color:#26352d;font-size:26px;cursor:pointer}
+#postChatCameraVideo{display:block;width:100%;max-height:65vh;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#151515}
+.post-chat-camera-actions{display:flex;justify-content:center;padding-top:12px}
+#postChatCameraCapture{border:0;border-radius:999px;padding:12px 26px;background:#e85b0b;color:white;font-weight:700;font-size:15px;cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -1235,7 +1245,7 @@ select:focus-visible {
       </label>
       <button class="post-chat-camera" id="chatCameraButton" type="button"
         title="Open camera" aria-label="Open camera"
-        onclick="document.getElementById('messageImageInput').click()">
+        onclick="openChatCamera()">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 7.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 9v9a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/>
           <circle cx="12" cy="13" r="3.5"/>
@@ -1267,6 +1277,15 @@ select:focus-visible {
 <footer id="siteFooter">© 2026 THE POST. All rights reserved.</footer>
 <div class="story-modal" id="storyCreateModal" hidden><div class="story-dialog"><div class="story-dialog-head"><h2>Create vibe</h2><button type="button" class="story-dialog-close" onclick="closeStoryCreate()" aria-label="Close">×</button></div><div class="story-create-preview" id="storyCreatePreview"><span>Choose a photo or video</span></div><form id="storyForm"><div class="story-form-fields"><textarea id="storyCaption" maxlength="250" placeholder="Write something about your vibe (optional)"></textarea><div class="story-form-actions"><button type="button" class="btn btn-light" onclick="document.getElementById('storyMediaInput').click()">Choose media</button><button type="submit" class="btn btn-primary" id="storyShareButton" disabled>Share vibe</button></div></div></form></div></div>
 <div class="story-viewer" id="storyViewer" hidden onclick="if(event.target===this)closeStoryViewer()"><div class="story-viewer-card"><div class="story-viewer-header"><span class="avatar" id="storyViewerAvatar">P</span><span class="story-viewer-user" id="storyViewerUser"></span><button type="button" class="story-dialog-close" onclick="closeStoryViewer()" aria-label="Close vibe">×</button></div><button type="button" class="story-viewer-delete" id="storyDeleteButton" onclick="deleteCurrentStory()" hidden>Delete</button><div class="story-viewer-media" id="storyViewerMedia"></div><div class="story-viewer-caption" id="storyViewerCaption"></div><button type="button" class="story-viewer-arrow story-viewer-prev" onclick="stepStory(-1)" aria-label="Previous vibe">‹</button><button type="button" class="story-viewer-arrow story-viewer-next" onclick="stepStory(1)" aria-label="Next vibe">›</button></div></div><div class="image-viewer" id="imageViewer" hidden onclick="if(event.target===this)closeImageViewer()"><button class="image-viewer-close" type="button" aria-label="Close photo" onclick="closeImageViewer()">×</button><img alt="Expanded photo"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div id="postChatCameraModal" class="post-chat-camera-modal" aria-hidden="true">
+  <div class="post-chat-camera-panel" role="dialog" aria-modal="true" aria-label="Take a photo">
+    <div class="post-chat-camera-heading"><strong>Take a photo</strong><button type="button" id="postChatCameraClose" aria-label="Close camera">×</button></div>
+    <video id="postChatCameraVideo" autoplay playsinline muted></video>
+    <div class="post-chat-camera-actions"><button type="button" id="postChatCameraCapture">Capture photo</button></div>
+  </div>
+</div>
+
 <script type="module">import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, updateProfile, deleteUser } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, deleteField, query, where, orderBy, startAt, endAt, limit, onSnapshot, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -2916,6 +2935,53 @@ window.toggleChatVoiceInput = function () {
     showToast("Could not start microphone: " + error.message);
   }
 };
+
+
+let postChatCameraStream = null;
+window.closeChatCamera = function(){
+  const modal = document.getElementById("postChatCameraModal");
+  const video = document.getElementById("postChatCameraVideo");
+  if (postChatCameraStream) { postChatCameraStream.getTracks().forEach(track => track.stop()); postChatCameraStream = null; }
+  if (video) video.srcObject = null;
+  if (modal) { modal.classList.remove("open"); modal.setAttribute("aria-hidden", "true"); }
+};
+window.openChatCamera = async function(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showToast("Camera is not supported in this browser. Please use HTTPS and allow camera access.");
+    return;
+  }
+  const modal = document.getElementById("postChatCameraModal");
+  const video = document.getElementById("postChatCameraVideo");
+  try {
+    postChatCameraStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+    video.srcObject = postChatCameraStream;
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    await video.play();
+  } catch (error) {
+    closeChatCamera();
+    if (error.name === "NotAllowedError" || error.name === "PermissionDeniedError") showToast("Camera permission denied. Allow camera access in your browser settings.");
+    else if (error.name === "NotFoundError" || error.name === "DevicesNotFoundError") showToast("No camera was found on this device.");
+    else showToast("Could not open camera: " + error.message);
+  }
+};
+document.getElementById("postChatCameraClose").addEventListener("click", closeChatCamera);
+document.getElementById("postChatCameraModal").addEventListener("click", event => { if (event.target.id === "postChatCameraModal") closeChatCamera(); });
+document.getElementById("postChatCameraCapture").addEventListener("click", () => {
+  const video = document.getElementById("postChatCameraVideo");
+  if (!video.videoWidth || !video.videoHeight) { showToast("Camera is not ready. Try again."); return; }
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+  canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+  canvas.toBlob(blob => {
+    if (!blob) { showToast("Could not capture photo. Please try again."); return; }
+    const file = new File([blob], "camera-photo-" + Date.now() + ".jpg", {type:"image/jpeg"});
+    const transfer = new DataTransfer(); transfer.items.add(file);
+    const input = document.getElementById("messageImageInput"); input.files = transfer.files;
+    input.dispatchEvent(new Event("change", {bubbles:true}));
+    closeChatCamera();
+  }, "image/jpeg", 0.9);
+});
 
 </script>
 </body>
