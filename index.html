@@ -1645,29 +1645,30 @@ function ensureCallUI() {
       </main>
       <footer class="post-call-controls">
         <div class="post-call-control-group">
-          <button class="post-call-control" id="postMuteButton" type="button" aria-label="Mute microphone"><span id="postMuteIcon">🎙</span><small>Mute</small></button>
-          <button class="post-call-control" id="postCameraButton" type="button" aria-label="Turn camera off"><span>▣</span><small>Camera</small></button>
+          <button class="post-call-control" id="postMuteButton" type="button" aria-label="Mute microphone" aria-pressed="false"><span class="post-call-icon" id="postMuteIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg></span><small>Mute</small></button>
+          <button class="post-call-control" id="postSpeakerButton" type="button" aria-label="Turn speaker off" aria-pressed="false"><span class="post-call-icon" id="postSpeakerIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg></span><small>Speaker on</small></button>
+          <button class="post-call-control" id="postCameraButton" type="button" aria-label="Turn camera off" aria-pressed="false"><span class="post-call-icon" id="postCameraIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3"/></svg></span><small>Camera on</small></button>
         </div>
         <div class="post-call-control-group post-call-actions">
-          <button class="post-call-control post-call-accept" id="postAcceptCall" type="button"><span>☎</span><small>Accept</small></button>
-          <button class="post-call-control post-call-reject" id="postRejectCall" type="button"><span>☎</span><small>Decline</small></button>
-          <button class="post-call-control post-call-end" id="postEndCall" type="button"><span>☎</span><small>End call</small></button>
+          <button class="post-call-control post-call-accept" id="postAcceptCall" type="button" aria-label="Accept call"><span class="post-call-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5c0 7.2 5.8 13 13 13h1.2a1.8 1.8 0 0 0 1.8-1.8v-2.1a1.8 1.8 0 0 0-1.5-1.8l-3.1-.5a1.8 1.8 0 0 0-1.7.7l-.9 1.1a14.2 14.2 0 0 1-4.4-4.4l1.1-.9a1.8 1.8 0 0 0 .7-1.7l-.5-3.1a1.8 1.8 0 0 0-1.8-1.5H6.3a1.8 1.8 0 0 0-1.8 1.8z"/></svg></span><small>Accept</small></button>
+          <button class="post-call-control post-call-reject" id="postRejectCall" type="button" aria-label="Decline call"><span class="post-call-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5c0 7.2 5.8 13 13 13h1.2a1.8 1.8 0 0 0 1.8-1.8v-2.1a1.8 1.8 0 0 0-1.5-1.8l-3.1-.5a1.8 1.8 0 0 0-1.7.7l-.9 1.1a14.2 14.2 0 0 1-4.4-4.4l1.1-.9a1.8 1.8 0 0 0 .7-1.7l-.5-3.1a1.8 1.8 0 0 0-1.8-1.5H6.3a1.8 1.8 0 0 0-1.8 1.8z"/></svg></span><small>Decline</small></button>
+          <button class="post-call-control post-call-end" id="postEndCall" type="button" aria-label="End call"><span class="post-call-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 14.2c5.3-4.2 11.7-4.2 17 0l-2.1 3.1a1.8 1.8 0 0 1-2.3.6l-2.2-1.1a1.8 1.8 0 0 0-1.7 0L10 17.9a1.8 1.8 0 0 1-2.3-.6z"/></svg></span><small>End call</small></button>
         </div>
       </footer>
     </section>`;
   const style = document.createElement("style");
   style.id = "postCallStyles";
   style.textContent = `
-    #postCallOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,9,16,.72);backdrop-filter:blur(5px);color:#fff;font-family:Arial, sans-serif}
-    .post-call-window{width:min(940px,96vw);height:min(680px,92vh);min-height:480px;background:#15191f;border:1px solid #343b45;border-radius:14px;box-shadow:0 24px 80px #0008;display:flex;flex-direction:column;overflow:hidden}
-    .post-call-topbar{height:58px;flex:0 0 58px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #303640;background:#1b2028;position:relative}
-    .post-call-brand{display:flex;align-items:center;gap:10px;font-size:14px}.post-call-brand-mark{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#e9a23b;color:#17202a;font-weight:800}
-    .post-call-encryption{position:absolute;left:50%;transform:translateX(-50%);font-size:13px;color:#d3d8df;white-space:nowrap}.post-call-window-close{border:0;background:transparent;color:#dce2ea;font-size:27px;cursor:pointer;line-height:1}
-    .post-call-main{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#252c36 0%,#15191f 68%)}
-    .post-call-person{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;z-index:2}.post-call-avatar{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;background:#e7e9ed;color:#6c7785;font-size:46px;font-weight:500;box-shadow:0 0 0 8px #ffffff0a}.post-call-name{font-size:25px;font-weight:600}.post-call-status{font-size:16px;color:#c1c8d1}
-    .post-call-video-stage{position:absolute;inset:22px;display:flex;align-items:center;justify-content:center}.post-call-video-stage[hidden]{display:none}.post-call-video-stage #postRemoteVideo{width:100%;height:100%;object-fit:contain;background:#090c10;border-radius:12px}.post-call-video-stage #postLocalVideo{position:absolute;right:18px;top:18px;width:clamp(110px,19%,190px);height:clamp(130px,28%,220px);object-fit:cover;background:#303640;border:2px solid #ffffff55;border-radius:12px}.post-call-camera-off{position:absolute;inset:0;display:none;place-items:center;font-size:42px;color:#cdd3dc;pointer-events:none}
-    .post-call-controls{min-height:94px;display:flex;align-items:center;justify-content:space-between;padding:12px 28px;background:#1b2028;border-top:1px solid #303640}.post-call-control-group{display:flex;align-items:center;gap:12px}.post-call-control{width:66px;height:62px;border:0;border-radius:13px;background:#303741;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}.post-call-control span{font-size:21px;line-height:22px}.post-call-control small{font-size:11px;color:#e0e4e9}.post-call-control:hover{filter:brightness(1.18)}.post-call-accept{background:#168b53}.post-call-reject,.post-call-end{background:#d83b43}.post-call-accept span{transform:rotate(-35deg)}.post-call-reject span,.post-call-end span{transform:rotate(135deg)}
-    @media(max-width:600px){#postCallOverlay{padding:0}.post-call-window{width:100vw;height:100dvh;min-height:0;border:0;border-radius:0}.post-call-encryption{font-size:11px}.post-call-topbar{padding:0 13px}.post-call-controls{padding:10px 12px;min-height:88px}.post-call-control{width:57px;height:58px}.post-call-video-stage{inset:10px}.post-call-avatar{width:96px;height:96px}}
+    #postCallOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(24,30,24,.48);backdrop-filter:blur(9px);color:#202b25;font-family:inherit}
+    .post-call-window{width:min(960px,96vw);height:min(700px,92vh);min-height:480px;background:#fffdf9;border:1px solid #eee6da;border-radius:22px;box-shadow:0 26px 90px rgba(65,48,24,.25);display:flex;flex-direction:column;overflow:hidden}
+    .post-call-topbar{height:64px;flex:0 0 64px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #eee6da;background:linear-gradient(90deg,#fff8ef,#f4fbf3);position:relative}
+    .post-call-brand{display:flex;align-items:center;gap:10px;font-size:15px;color:#202b25;letter-spacing:.2px}.post-call-brand-mark{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#f06416 0 50%,#168044 50%);color:#fff;font-weight:900;box-shadow:0 3px 9px #0002}
+    .post-call-encryption{position:absolute;left:50%;transform:translateX(-50%);font-size:12px;color:#74766f;white-space:nowrap}.post-call-window-close{width:34px;height:34px;border:0;border-radius:50%;background:#f3eee6;color:#5f625b;font-size:23px;cursor:pointer;line-height:1}.post-call-window-close:hover{background:#eee4d7}
+    .post-call-main{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#fff 0,#fffaf2 58%,#f1f7ed 100%)}
+    .post-call-person{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:2}.post-call-avatar{width:122px;height:122px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffead8,#e4f2e4);color:#168044;font-size:43px;font-weight:800;border:5px solid #fff;box-shadow:0 0 0 1px #eee6da,0 12px 32px #4d65301c}.post-call-name{font-size:27px;font-weight:800;color:#202b25}.post-call-status{font-size:15px;color:#74766f}.post-call-status:before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 1px 0;border-radius:50%;background:#f06416;box-shadow:0 0 0 4px #f064161a}
+    .post-call-video-stage{position:absolute;inset:20px;display:flex;align-items:center;justify-content:center}.post-call-video-stage[hidden]{display:none}.post-call-video-stage #postRemoteVideo{width:100%;height:100%;object-fit:contain;background:#202b25;border-radius:16px}.post-call-video-stage #postLocalVideo{position:absolute;right:18px;top:18px;width:clamp(112px,19%,190px);height:clamp(132px,28%,220px);object-fit:cover;background:#e8e5dd;border:3px solid #fff;border-radius:14px;box-shadow:0 5px 20px #0003}.post-call-camera-off{position:absolute;inset:0;display:none;place-items:center;font-size:42px;color:#cdd3dc;pointer-events:none}
+    .post-call-controls{min-height:112px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 30px;background:#fff;border-top:1px solid #eee6da}.post-call-control-group{display:flex;align-items:center;gap:13px}.post-call-control{min-width:76px;height:76px;padding:8px 12px;border:1px solid #e8e2d8;border-radius:19px;background:#fffaf2;color:#4b514b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:transform .16s,box-shadow .16s,background .16s}.post-call-control:hover{transform:translateY(-2px);box-shadow:0 7px 18px #33220e14}.post-call-icon{width:29px;height:29px;display:grid;place-items:center}.post-call-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.post-call-control small{font-size:11px;font-weight:700;color:inherit;white-space:nowrap}.post-call-control[aria-pressed="true"]{background:#fff0e7;border-color:#f7c6a8;color:#d94c08}.post-call-accept{background:#168044;color:#fff;border-color:#168044}.post-call-reject,.post-call-end{background:#d94c08;color:#fff;border-color:#d94c08}.post-call-accept:hover{background:#086334}.post-call-reject:hover,.post-call-end:hover{background:#bd3f08}
+    @media(max-width:600px){#postCallOverlay{padding:0}.post-call-window{width:100vw;height:100dvh;min-height:0;border:0;border-radius:0}.post-call-encryption{position:static;transform:none;font-size:10px}.post-call-topbar{padding:0 12px;gap:8px}.post-call-controls{padding:12px 10px;min-height:104px;justify-content:center;flex-wrap:wrap}.post-call-control-group{gap:9px}.post-call-control{min-width:64px;height:68px;padding:6px 8px;border-radius:16px}.post-call-video-stage{inset:10px}.post-call-avatar{width:100px;height:100px}.post-call-name{font-size:23px}}
   `;
   document.head.append(style); document.body.append(el);
   el.querySelector("#postCallWindowClose").onclick = () => closePostCall("ended");
@@ -1675,6 +1676,7 @@ function ensureCallUI() {
   $("postRejectCall").onclick = () => closePostCall("rejected");
   $("postEndCall").onclick = () => closePostCall("ended");
   $("postMuteButton").onclick = togglePostCallMute;
+  $("postSpeakerButton").onclick = togglePostCallSpeaker;
   $("postCameraButton").onclick = togglePostCallCamera;
 }
 
@@ -1686,12 +1688,22 @@ function showPostCall(title, status, incoming = false) {
   $("postCallName").textContent = name;
   $("postCallAvatar").textContent = (name.trim().charAt(0) || "P").toUpperCase();
   $("postCallStatus").textContent = status;
+  $("postMuteButton").setAttribute("aria-pressed", "false");
+  $("postSpeakerButton").setAttribute("aria-pressed", "false");
+  $("postCameraButton").setAttribute("aria-pressed", "false");
+  $("postMuteButton").querySelector("small").textContent = "Mute";
+  $("postSpeakerButton").querySelector("small").textContent = "Speaker on";
+  $("postSpeakerButton").setAttribute("aria-label", "Turn speaker off");
+  $("postSpeakerIcon").innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg>';
+  $("postRemoteVideo").muted = false;
+  $("postCameraButton").querySelector("small").textContent = "Camera on";
   $("postCallPerson").style.display = "flex";
   $("postCallVideoStage").hidden = postCallType !== "video";
   $("postAcceptCall").style.display = isIncoming ? "flex" : "none";
   $("postRejectCall").style.display = isIncoming ? "flex" : "none";
   $("postEndCall").style.display = isIncoming ? "none" : "flex";
   $("postMuteButton").style.display = isIncoming ? "none" : "flex";
+  $("postSpeakerButton").style.display = "flex";
   $("postCameraButton").style.display = isIncoming || postCallType !== "video" ? "none" : "flex";
 }
 
@@ -1699,14 +1711,36 @@ function togglePostCallMute() {
   if (!postLocalStream) return;
   const track = postLocalStream.getAudioTracks()[0]; if (!track) return;
   track.enabled = !track.enabled;
-  $("postMuteIcon").textContent = track.enabled ? "🎙" : "🔇";
+  $("postMuteButton").setAttribute("aria-pressed", String(!track.enabled));
+  $("postMuteButton").setAttribute("aria-label", track.enabled ? "Mute microphone" : "Unmute microphone");
+  $("postMuteIcon").innerHTML = track.enabled
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7M3 3l18 18"/></svg>';
   $("postMuteButton").querySelector("small").textContent = track.enabled ? "Mute" : "Unmute";
 }
+function togglePostCallSpeaker() {
+  const remoteMedia = $("postRemoteVideo");
+  if (!remoteMedia) return;
+  remoteMedia.muted = !remoteMedia.muted;
+  const enabled = !remoteMedia.muted;
+  $("postSpeakerButton").setAttribute("aria-pressed", String(!enabled));
+  $("postSpeakerButton").setAttribute("aria-label", enabled ? "Turn speaker off" : "Turn speaker on");
+  $("postSpeakerIcon").innerHTML = enabled
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zM16 9l5 6M21 9l-5 6"/></svg>';
+  $("postSpeakerButton").querySelector("small").textContent = enabled ? "Speaker on" : "Speaker off";
+}
+
 function togglePostCallCamera() {
   if (!postLocalStream) return;
   const track = postLocalStream.getVideoTracks()[0]; if (!track) return;
   track.enabled = !track.enabled;
-  $("postCameraButton").querySelector("small").textContent = track.enabled ? "Camera" : "Cam off";
+  $("postCameraButton").setAttribute("aria-pressed", String(!track.enabled));
+  $("postCameraButton").setAttribute("aria-label", track.enabled ? "Turn camera off" : "Turn camera on");
+  $("postCameraIcon").innerHTML = track.enabled
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3M3 3l18 18"/></svg>';
+  $("postCameraButton").querySelector("small").textContent = track.enabled ? "Camera on" : "Camera off";
 }
 
 async function addPostIceCandidate(candidate) {
