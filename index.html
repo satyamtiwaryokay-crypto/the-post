@@ -962,6 +962,12 @@ select:focus-visible {
         </svg>
       </button>
 
+      <button type="button" class="chat-header-btn post-conference-header-btn"
+        title="Conference call" aria-label="Conference call"
+        onclick="startPostConference()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 19c.4-3 2.5-4.8 6-4.8s5.6 1.8 6 4.8M15 14.8c2.8-.1 4.7 1.3 5 3.7"/></svg>
+      </button>
+
       <button type="button" class="chat-header-btn"
         title="Chat settings" aria-label="Chat settings"
         onclick="toggleChatSettings()">
@@ -1630,7 +1636,7 @@ function ensureCallUI() {
     <section class="post-call-window" role="dialog" aria-modal="true" aria-label="THE POST call">
       <header class="post-call-topbar">
         <div class="post-call-brand"><span class="post-call-brand-mark">P</span><b>THE POST</b></div>
-        <div class="post-call-encryption"><span>♙</span> End-to-end encrypted</div>
+        <div class="post-call-encryption"><span>♙</span> Private call connection</div>
         <button class="post-call-window-close" id="postCallWindowClose" aria-label="Close call window">×</button>
       </header>
       <main class="post-call-main">
@@ -2141,6 +2147,155 @@ function listenPostIncomingCalls() {
 }
 window.startAudioCall = () => startPostCall("audio");
 window.startVideoCall = () => startPostCall("video");
+// ========================================
+// THE POST - GROUP CONFERENCE (Jitsi + Firebase invitations)
+// Up to 5 invited participants including the host.
+// Media is hosted by the Jitsi service, not by THE POST servers.
+// ========================================
+let postConferenceInviteUnsub = null;
+let postConferenceRoomUnsub = null;
+let postConferenceApiPromise = null;
+let postConferenceApi = null;
+let postConferenceRoomId = null;
+let postConferenceIsHost = false;
+let postConferenceInvitePromptOpen = false;
+
+function ensurePostConferenceUI() {
+  if ($("postConferenceOverlay")) return;
+  const wrap = document.createElement("div");
+  wrap.id = "postConferenceOverlay";
+  wrap.style.cssText = "position:fixed;inset:0;z-index:100001;background:#101714;display:none;flex-direction:column;color:white";
+  wrap.innerHTML = `<header style="height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#17221b"><strong>THE POST · Conference</strong><button id="postConferenceLeave" type="button" style="border:0;border-radius:10px;padding:10px 16px;background:#d94c08;color:white;font-weight:700;cursor:pointer">Leave conference</button></header><div id="postConferenceJitsi" style="flex:1;min-height:0"></div>`;
+  document.body.appendChild(wrap);
+  $("postConferenceLeave").addEventListener("click", leavePostConference);
+}
+
+function loadPostJitsiApi() {
+  if (window.JitsiMeetExternalAPI) return Promise.resolve();
+  if (postConferenceApiPromise) return postConferenceApiPromise;
+  postConferenceApiPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://meet.jit.si/external_api.js";
+    script.async = true;
+    script.onload = () => window.JitsiMeetExternalAPI ? resolve() : reject(new Error("Conference service did not load."));
+    script.onerror = () => reject(new Error("Could not load conference service. Check your internet connection."));
+    document.head.appendChild(script);
+  });
+  return postConferenceApiPromise;
+}
+
+async function openPostConferenceRoom(roomId, roomTitle, isHost) {
+  if (!currentUser) throw new Error("Please sign in first.");
+  await loadPostJitsiApi();
+  ensurePostConferenceUI();
+  if (postConferenceApi) { try { postConferenceApi.dispose(); } catch (_) {} postConferenceApi = null; }
+  postConferenceRoomId = roomId;
+  postConferenceIsHost = !!isHost;
+  $("postConferenceOverlay").style.display = "flex";
+  const parent = $("postConferenceJitsi");
+  parent.innerHTML = "";
+  const domain = "meet.jit.si";
+  postConferenceApi = new window.JitsiMeetExternalAPI(domain, {
+    roomName: roomId,
+    parentNode: parent,
+    width: "100%",
+    height: "100%",
+    userInfo: { displayName: profileData.displayName || currentUser.displayName || "THE POST user" },
+    configOverwrite: { prejoinPageEnabled: true, startWithAudioMuted: false, startWithVideoMuted: false, disableDeepLinking: true },
+    interfaceConfigOverwrite: { APP_NAME: "THE POST", MOBILE_APP_PROMO: false, SHOW_JITSI_WATERMARK: false }
+  });
+  postConferenceApi.addEventListener("readyToClose", () => {
+    if (postConferenceIsHost) endPostConferenceRoom().catch(console.error);
+    else finishPostConferenceLocal();
+  });
+  postConferenceApi.addEventListener("videoConferenceLeft", () => {
+    if (postConferenceIsHost) endPostConferenceRoom().catch(console.error);
+    else finishPostConferenceLocal();
+  });
+  if (postConferenceRoomUnsub) postConferenceRoomUnsub();
+  postConferenceRoomUnsub = onSnapshot(doc(db, "conferenceRooms", roomId), snap => {
+    if (!snap.exists() || snap.data().status === "ended") finishPostConferenceLocal();
+  }, err => console.error("Conference room listener:", err));
+}
+
+async function startPostConference() {
+  if (!currentUser) { showToast("Please sign in first."); return; }
+  if (postConferenceRoomId || postPc || postCallId) { showToast("End your current call before starting a conference."); return; }
+  if (!activeChatUser || !activeChatUser.id) { showToast("Open a friend's chat first. That friend will receive the first invitation."); return; }
+  const extra = prompt("Enter up to 3 more THE POST user IDs (UIDs), separated by commas. The open chat friend is included automatically. Leave blank for a 2-person conference:", "");
+  if (extra === null) return;
+  const invitees = [...new Set([activeChatUser.id, ...extra.split(",").map(x => x.trim()).filter(Boolean)])].filter(uid => uid !== currentUser.uid);
+  if (!invitees.length || invitees.length > 4) { showToast("Choose 1 to 4 other user IDs. Maximum conference size is 5 including you."); return; }
+  try {
+    const roomId = "THEPOST-" + crypto.randomUUID().replace(/-/g, "").slice(0, 20);
+    const roomRef = doc(db, "conferenceRooms", roomId);
+    await setDoc(roomRef, {
+      roomId, hostId: currentUser.uid,
+      participantIds: [currentUser.uid, ...invitees],
+      hostName: profileData.displayName || currentUser.displayName || "THE POST user",
+      status: "active", createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+    });
+    const inviterName = profileData.displayName || currentUser.displayName || "THE POST user";
+    await Promise.all(invitees.map(inviteeId => addDoc(collection(db, "conferenceInvites"), {
+      roomId, inviterId: currentUser.uid, inviteeId, inviterName,
+      status: "pending", createdAt: serverTimestamp()
+    })));
+    showToast("Conference invitations sent.");
+    await openPostConferenceRoom(roomId, "THE POST Conference", true);
+  } catch (error) {
+    showToast("Could not start conference: " + error.message);
+  }
+}
+window.startPostConference = startPostConference;
+
+async function acceptPostConferenceInvite(inviteId, inviteData) {
+  try {
+    const roomSnap = await getDoc(doc(db, "conferenceRooms", inviteData.roomId));
+    if (!roomSnap.exists() || roomSnap.data().status !== "active") throw new Error("This conference has ended.");
+    await updateDoc(doc(db, "conferenceInvites", inviteId), { status: "accepted", respondedAt: serverTimestamp() });
+    await openPostConferenceRoom(inviteData.roomId, "THE POST Conference", false);
+  } catch (error) { showToast("Could not join conference: " + error.message); }
+}
+
+function listenPostConferenceInvites() {
+  if (postConferenceInviteUnsub) postConferenceInviteUnsub();
+  if (!currentUser) return;
+  postConferenceInviteUnsub = onSnapshot(query(collection(db, "conferenceInvites"), where("inviteeId", "==", currentUser.uid), limit(10)), snapshot => {
+    snapshot.docChanges().forEach(change => {
+      if (change.type !== "added") return;
+      const data = change.doc.data();
+      if (data.status !== "pending" || postConferenceInvitePromptOpen) return;
+      postConferenceInvitePromptOpen = true;
+      const join = confirm((data.inviterName || "A friend") + " is inviting you to a THE POST conference. Join now?");
+      postConferenceInvitePromptOpen = false;
+      if (join) acceptPostConferenceInvite(change.doc.id, data);
+      else updateDoc(change.doc.ref, { status: "declined", respondedAt: serverTimestamp() }).catch(console.error);
+    });
+  }, error => console.error("Conference invitation listener:", error));
+}
+
+function finishPostConferenceLocal() {
+  if (postConferenceApi) { try { postConferenceApi.dispose(); } catch (_) {} postConferenceApi = null; }
+  if (postConferenceRoomUnsub) { postConferenceRoomUnsub(); postConferenceRoomUnsub = null; }
+  if ($("postConferenceOverlay")) $("postConferenceOverlay").style.display = "none";
+  postConferenceRoomId = null;
+  postConferenceIsHost = false;
+}
+
+async function endPostConferenceRoom() {
+  const roomId = postConferenceRoomId;
+  if (roomId && currentUser && postConferenceIsHost) {
+    try { await updateDoc(doc(db, "conferenceRooms", roomId), { status: "ended", endedAt: serverTimestamp(), updatedAt: serverTimestamp() }); }
+    catch (error) { console.warn("Could not mark conference ended:", error); }
+  }
+  finishPostConferenceLocal();
+}
+
+async function leavePostConference() {
+  if (postConferenceIsHost) await endPostConferenceRoom();
+  else finishPostConferenceLocal();
+}
+
   window.openChat = async function (otherUid) {
   if (!currentUser || !otherUid || otherUid === currentUser.uid) return;
 
@@ -2566,7 +2721,7 @@ window.addComment=async function(event,postId){
 function startRequestsListener(){if(requestsUnsubscribe)requestsUnsubscribe();const q=query(collection(db,"friendRequests"),where("recipientId","==",currentUser.uid));requestsUnsubscribe=onSnapshot(q,()=>refreshFriendLists(),error=>{$("incomingRequests").innerHTML='<div class="notice">Could not load friend requests: '+esc(error.message)+'</div>'})}
 async function initializeProfile(user){const userRef=doc(db,"users",user.uid);let snap=await getDoc(userRef);if(!snap.exists()){const name=user.displayName||user.email?.split("@")[0]||"THE POST user";await setDoc(userRef,{uid:user.uid,displayName:name,displayNameLower:name.toLowerCase(),bio:"",photoURL:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp()});snap=await getDoc(userRef)}profileData=snap.data()||{};if(!profileData.displayName){profileData.displayName=user.displayName||user.email?.split("@")[0]||"THE POST user";profileData.displayNameLower=profileData.displayName.toLowerCase()}if(!pendingSignupId){const id=profileData.publicId||suggestedPublicId(profileData.displayName,user.uid);await claimPublicId(user.uid,id,{displayName:profileData.displayName,displayNameLower:profileData.displayNameLower||profileData.displayName.toLowerCase()},authKeyFromUser(user,id));snap=await getDoc(userRef);profileData=snap.data()||profileData}const privateSnap=await getDoc(doc(db,"userPrivate",user.uid));profileData.contactEmail=privateSnap.exists()?privateSnap.data().contactEmail:(profileData.contactEmail||user.email||"");paintProfile();$("profileName").value=profileData.displayName||"";$("profileBio").value=profileData.bio||""}
 function paintProfile(){const name=profileData.displayName||currentUser?.displayName||"My profile",photo=profileData.photoURL||currentUser?.photoURL||"",avatar=photo?'<img src="'+esc(photo)+'" alt="">':esc(name.charAt(0).toUpperCase());$("sideName").textContent=name;["topAvatar","sideAvatar","composerAvatar","profileAvatar","profileComposerAvatar"].forEach(id=>{if($(id))$(id).innerHTML=avatar});$("profileDisplayName").textContent=name;$("profileEmail").textContent=profileData.publicId?"@"+profileData.publicId:"";const details=[["THE POST ID",profileData.publicId?"@"+profileData.publicId:""],["Bio",profileData.bio],["City",profileData.city],["Work",profileData.work],["Education",profileData.education],["Website",profileData.website],["Birthday",profileData.birthday],["Relationship status",profileData.relationship]].filter(([,value])=>String(value||"").trim());$("profileDetails").innerHTML="<h3>About</h3>"+(details.length?details.map(([label,value])=>'<div class="profile-info-row"><strong>'+esc(label)+':</strong> '+esc(value)+'</div>').join(""):'<div class="profile-info-row">Add some details about yourself.</div>');paintProfileCounts();renderOwnProfileTab()}
-onAuthStateChanged(auth,async user=>{currentUser=user;if(user){$("siteHeader").style.display="none";$("home").style.display="none";$("features").style.display="none";$("auth").style.display="none";$("siteFooter").style.display="none";$("socialApp").style.display="block";try{await initializeProfile(user);listenPostIncomingCalls();startFeed();startStories();startRequestsListener();await refreshFriendLists();switchView("feedView");loadPeople("")}catch(error){showToast("Could not load your profile: "+error.message)}}else{$("socialApp").style.display="none";$("siteHeader").style.display="flex";$("home").style.display="block";$("features").style.display="grid";$("auth").style.display="none";$("siteFooter").style.display="block";if(feedUnsubscribe)feedUnsubscribe();if(storiesUnsubscribe)storiesUnsubscribe();if(ownPostsUnsubscribe)ownPostsUnsubscribe();if(requestsUnsubscribe)requestsUnsubscribe();feedUnsubscribe=null;ownPostsUnsubscribe=null;requestsUnsubscribe=null;for(const unsubscribe of commentUnsubs.values())unsubscribe();commentUnsubs.clear();for(const unsubscribe of countUnsubs.values())unsubscribe();countUnsubs.clear();currentUser=null}});
+onAuthStateChanged(auth,async user=>{currentUser=user;if(user){$("siteHeader").style.display="none";$("home").style.display="none";$("features").style.display="none";$("auth").style.display="none";$("siteFooter").style.display="none";$("socialApp").style.display="block";try{await initializeProfile(user);listenPostIncomingCalls();listenPostConferenceInvites();startFeed();startStories();startRequestsListener();await refreshFriendLists();switchView("feedView");loadPeople("")}catch(error){showToast("Could not load your profile: "+error.message)}}else{$("socialApp").style.display="none";$("siteHeader").style.display="flex";$("home").style.display="block";$("features").style.display="grid";$("auth").style.display="none";$("siteFooter").style.display="block";if(feedUnsubscribe)feedUnsubscribe();if(storiesUnsubscribe)storiesUnsubscribe();if(ownPostsUnsubscribe)ownPostsUnsubscribe();if(requestsUnsubscribe)requestsUnsubscribe();feedUnsubscribe=null;ownPostsUnsubscribe=null;requestsUnsubscribe=null;for(const unsubscribe of commentUnsubs.values())unsubscribe();commentUnsubs.clear();for(const unsubscribe of countUnsubs.values())unsubscribe();countUnsubs.clear();currentUser=null}});
 window.logout=async()=>{try{await signOut(auth)}catch(error){showToast(error.message)}};
 /* Smooth Reel Navigation */
 (function () {
