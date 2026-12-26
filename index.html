@@ -1573,62 +1573,140 @@ const postRtcConfig = {
   ]
 };
 
+let postRingContext = null;
+let postRingTimer = null;
+let postRingMode = "incoming";
+
+function stopPostRingtone() {
+  if (postRingTimer) { clearInterval(postRingTimer); postRingTimer = null; }
+  if (postRingContext) {
+    try { postRingContext.close(); } catch (_) {}
+    postRingContext = null;
+  }
+}
+
+function startPostRingtone(mode = "incoming") {
+  stopPostRingtone();
+  postRingMode = mode;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    postRingContext = new AudioCtx();
+    const ctx = postRingContext;
+    const playTone = (frequency, startAt, duration, volume = 0.055) => {
+      if (!postRingContext || ctx.state === "closed") return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(volume, startAt + 0.035);
+      gain.gain.setValueAtTime(volume, startAt + duration - 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(startAt); osc.stop(startAt + duration + 0.02);
+    };
+    const ring = () => {
+      if (!postRingContext || ctx.state === "closed") return;
+      const t = ctx.currentTime + 0.03;
+      if (mode === "outgoing") {
+        playTone(440, t, 0.85); playTone(480, t + 0.04, 0.81);
+      } else {
+        playTone(660, t, 0.24); playTone(880, t + 0.30, 0.24);
+      }
+    };
+    ctx.resume().then(ring).catch(() => {});
+    postRingTimer = setInterval(ring, mode === "outgoing" ? 3000 : 1700);
+  } catch (error) { console.warn("Ringtone unavailable:", error); }
+}
+
 function ensureCallUI() {
   if ($("postCallOverlay")) return;
-
   const el = document.createElement("div");
   el.id = "postCallOverlay";
-
-  el.style.cssText = `
-    position:fixed;
-    inset:0;
-    z-index:99999;
-    background:#101827ee;
-    color:white;
-    display:none;
-    align-items:center;
-    justify-content:center;
-    padding:20px;
-  `;
-
   el.innerHTML = `
-    <div style="width:min(520px,100%);background:#182235;border-radius:20px;padding:22px;text-align:center">
-      <h2 id="postCallHeading">Calling...</h2>
-      <p id="postCallStatus">Connecting...</p>
-
-      <video id="postRemoteVideo" autoplay playsinline
-        style="width:100%;max-height:45vh;background:#050505;border-radius:12px;display:none">
-      </video>
-
-      <video id="postLocalVideo" autoplay muted playsinline
-        style="width:110px;height:145px;object-fit:cover;background:#050505;border-radius:12px;display:none">
-      </video>
-
-      <div style="display:flex;gap:12px;justify-content:center;margin-top:18px">
-        <button id="postAcceptCall">Accept</button>
-        <button id="postRejectCall">Reject</button>
-        <button id="postEndCall">End Call</button>
-      </div>
-    </div>
+    <section class="post-call-window" role="dialog" aria-modal="true" aria-label="THE POST call">
+      <header class="post-call-topbar">
+        <div class="post-call-brand"><span class="post-call-brand-mark">P</span><b>THE POST</b></div>
+        <div class="post-call-encryption"><span>♙</span> End-to-end encrypted</div>
+        <button class="post-call-window-close" id="postCallWindowClose" aria-label="Close call window">×</button>
+      </header>
+      <main class="post-call-main">
+        <div class="post-call-person" id="postCallPerson">
+          <div class="post-call-avatar" id="postCallAvatar">P</div>
+          <div class="post-call-name" id="postCallName">THE POST user</div>
+          <div class="post-call-status" id="postCallStatus">Calling…</div>
+        </div>
+        <div class="post-call-video-stage" id="postCallVideoStage" hidden>
+          <video id="postRemoteVideo" autoplay playsinline></video>
+          <video id="postLocalVideo" autoplay muted playsinline></video>
+          <div class="post-call-camera-off" id="postCallCameraOff">▧</div>
+        </div>
+      </main>
+      <footer class="post-call-controls">
+        <div class="post-call-control-group">
+          <button class="post-call-control" id="postMuteButton" type="button" aria-label="Mute microphone"><span id="postMuteIcon">🎙</span><small>Mute</small></button>
+          <button class="post-call-control" id="postCameraButton" type="button" aria-label="Turn camera off"><span>▣</span><small>Camera</small></button>
+        </div>
+        <div class="post-call-control-group post-call-actions">
+          <button class="post-call-control post-call-accept" id="postAcceptCall" type="button"><span>☎</span><small>Accept</small></button>
+          <button class="post-call-control post-call-reject" id="postRejectCall" type="button"><span>☎</span><small>Decline</small></button>
+          <button class="post-call-control post-call-end" id="postEndCall" type="button"><span>☎</span><small>End call</small></button>
+        </div>
+      </footer>
+    </section>`;
+  const style = document.createElement("style");
+  style.id = "postCallStyles";
+  style.textContent = `
+    #postCallOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,9,16,.72);backdrop-filter:blur(5px);color:#fff;font-family:Arial, sans-serif}
+    .post-call-window{width:min(940px,96vw);height:min(680px,92vh);min-height:480px;background:#15191f;border:1px solid #343b45;border-radius:14px;box-shadow:0 24px 80px #0008;display:flex;flex-direction:column;overflow:hidden}
+    .post-call-topbar{height:58px;flex:0 0 58px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #303640;background:#1b2028;position:relative}
+    .post-call-brand{display:flex;align-items:center;gap:10px;font-size:14px}.post-call-brand-mark{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#e9a23b;color:#17202a;font-weight:800}
+    .post-call-encryption{position:absolute;left:50%;transform:translateX(-50%);font-size:13px;color:#d3d8df;white-space:nowrap}.post-call-window-close{border:0;background:transparent;color:#dce2ea;font-size:27px;cursor:pointer;line-height:1}
+    .post-call-main{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#252c36 0%,#15191f 68%)}
+    .post-call-person{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;z-index:2}.post-call-avatar{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;background:#e7e9ed;color:#6c7785;font-size:46px;font-weight:500;box-shadow:0 0 0 8px #ffffff0a}.post-call-name{font-size:25px;font-weight:600}.post-call-status{font-size:16px;color:#c1c8d1}
+    .post-call-video-stage{position:absolute;inset:22px;display:flex;align-items:center;justify-content:center}.post-call-video-stage[hidden]{display:none}.post-call-video-stage #postRemoteVideo{width:100%;height:100%;object-fit:contain;background:#090c10;border-radius:12px}.post-call-video-stage #postLocalVideo{position:absolute;right:18px;top:18px;width:clamp(110px,19%,190px);height:clamp(130px,28%,220px);object-fit:cover;background:#303640;border:2px solid #ffffff55;border-radius:12px}.post-call-camera-off{position:absolute;inset:0;display:none;place-items:center;font-size:42px;color:#cdd3dc;pointer-events:none}
+    .post-call-controls{min-height:94px;display:flex;align-items:center;justify-content:space-between;padding:12px 28px;background:#1b2028;border-top:1px solid #303640}.post-call-control-group{display:flex;align-items:center;gap:12px}.post-call-control{width:66px;height:62px;border:0;border-radius:13px;background:#303741;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}.post-call-control span{font-size:21px;line-height:22px}.post-call-control small{font-size:11px;color:#e0e4e9}.post-call-control:hover{filter:brightness(1.18)}.post-call-accept{background:#168b53}.post-call-reject,.post-call-end{background:#d83b43}.post-call-accept span{transform:rotate(-35deg)}.post-call-reject span,.post-call-end span{transform:rotate(135deg)}
+    @media(max-width:600px){#postCallOverlay{padding:0}.post-call-window{width:100vw;height:100dvh;min-height:0;border:0;border-radius:0}.post-call-encryption{font-size:11px}.post-call-topbar{padding:0 13px}.post-call-controls{padding:10px 12px;min-height:88px}.post-call-control{width:57px;height:58px}.post-call-video-stage{inset:10px}.post-call-avatar{width:96px;height:96px}}
   `;
-
-  document.body.append(el);
-
+  document.head.append(style); document.body.append(el);
+  el.querySelector("#postCallWindowClose").onclick = () => closePostCall("ended");
   $("postAcceptCall").onclick = acceptPostCall;
   $("postRejectCall").onclick = () => closePostCall("rejected");
   $("postEndCall").onclick = () => closePostCall("ended");
+  $("postMuteButton").onclick = togglePostCallMute;
+  $("postCameraButton").onclick = togglePostCallCamera;
 }
 
 function showPostCall(title, status, incoming = false) {
   ensureCallUI();
-
+  const isIncoming = incoming;
+  const name = isIncoming ? title.replace(/ is calling$/, "") : (activeChatUser?.displayName || "THE POST user");
   $("postCallOverlay").style.display = "flex";
-  $("postCallHeading").textContent = title;
+  $("postCallName").textContent = name;
+  $("postCallAvatar").textContent = (name.trim().charAt(0) || "P").toUpperCase();
   $("postCallStatus").textContent = status;
+  $("postCallPerson").style.display = "flex";
+  $("postCallVideoStage").hidden = postCallType !== "video";
+  $("postAcceptCall").style.display = isIncoming ? "flex" : "none";
+  $("postRejectCall").style.display = isIncoming ? "flex" : "none";
+  $("postEndCall").style.display = isIncoming ? "none" : "flex";
+  $("postMuteButton").style.display = isIncoming ? "none" : "flex";
+  $("postCameraButton").style.display = isIncoming || postCallType !== "video" ? "none" : "flex";
+}
 
-  $("postAcceptCall").style.display = incoming ? "inline-block" : "none";
-  $("postRejectCall").style.display = incoming ? "inline-block" : "none";
-  $("postEndCall").style.display = incoming ? "none" : "inline-block";
+function togglePostCallMute() {
+  if (!postLocalStream) return;
+  const track = postLocalStream.getAudioTracks()[0]; if (!track) return;
+  track.enabled = !track.enabled;
+  $("postMuteIcon").textContent = track.enabled ? "🎙" : "🔇";
+  $("postMuteButton").querySelector("small").textContent = track.enabled ? "Mute" : "Unmute";
+}
+function togglePostCallCamera() {
+  if (!postLocalStream) return;
+  const track = postLocalStream.getVideoTracks()[0]; if (!track) return;
+  track.enabled = !track.enabled;
+  $("postCameraButton").querySelector("small").textContent = track.enabled ? "Camera" : "Cam off";
 }
 
 async function addPostIceCandidate(candidate) {
@@ -1709,6 +1787,7 @@ async function createPostPeer() {
 
     video.style.display =
       event.streams[0].getVideoTracks().length ? "block" : "none";
+    if (event.streams[0].getVideoTracks().length) $("postCallPerson").style.display = "none";
 
     video.play().catch(() => {});
   };
@@ -1810,6 +1889,7 @@ async function startPostCall(type) {
     });
 
     $("postCallStatus").textContent = "Ringing...";
+    startPostRingtone("outgoing");
 
   } catch (error) {
     await cleanupPostCall();
@@ -1821,10 +1901,12 @@ window.startAudioCall = () => startPostCall("audio");
 window.startVideoCall = () => startPostCall("video");
 
 async function acceptPostCall() {
+  stopPostRingtone();
   try {
     if (!postCallId || postCallRole !== "callee") return;
 
     $("postCallStatus").textContent = "Starting microphone/camera...";
+    $("postCallPerson").style.display = "flex";
 
     postLocalStream = await navigator.mediaDevices.getUserMedia({
       audio: true,
@@ -1871,6 +1953,7 @@ async function acceptPostCall() {
 }
 
 async function cleanupPostCall() {
+  stopPostRingtone();
   if (postCallUnsub) {
     postCallUnsub();
     postCallUnsub = null;
@@ -1961,6 +2044,7 @@ function listenPostIncomingCalls() {
       );
 
       watchPostCandidates("callerCandidates");
+      startPostRingtone("incoming");
     },
     error => console.error("Incoming call error:", error)
   );
