@@ -2084,8 +2084,7 @@ function listenPostIncomingCalls() {
   postIncomingUnsub = onSnapshot(
     query(
       collection(db, "calls"),
-      where("calleeId", "==", currentUser.uid),
-      limit(30)
+      where("calleeId", "==", currentUser.uid)
     ),
     snapshot => {
       const ringingCalls = snapshot.docs
@@ -2148,8 +2147,12 @@ function listenPostIncomingCalls() {
       startPostRingtone("incoming");
     },
     error => {
-      console.error("Incoming call error:", error);
-      showToast("Incoming call listener failed: " + (error.message || "Check Firestore Rules"));
+      console.error("Incoming call listener failed", {
+        code: error.code,
+        message: error.message,
+        userId: currentUser?.uid
+      });
+      showToast("Incoming call listener failed (" + (error.code || "error") + "): " + (error.message || "Check Firestore Rules"));
     }
   );
 }
