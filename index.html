@@ -1558,6 +1558,7 @@ window.showChatSetting = async function (setting) {
 let postPc = null;
 let postCallId = null;
 let postCallUnsub = null;
+let postCallStateUnsub = null;
 let postCandidateUnsub = null;
 let postIncomingUnsub = null;
 let postLocalStream = null;
@@ -2013,6 +2014,11 @@ async function cleanupPostCall() {
     postCallUnsub = null;
   }
 
+  if (postCallStateUnsub) {
+    postCallStateUnsub();
+    postCallStateUnsub = null;
+  }
+
   if (postCandidateUnsub) {
     postCandidateUnsub();
     postCandidateUnsub = null;
@@ -2099,6 +2105,32 @@ function listenPostIncomingCalls() {
           ? "Incoming video call"
           : "Incoming audio call",
         true
+      );
+
+      // The receiver must also watch the call document after the invite arrives.
+      // This makes the incoming/active call window close immediately when the
+      // caller ends or cancels the call from their device.
+      if (postCallStateUnsub) postCallStateUnsub();
+      postCallStateUnsub = onSnapshot(
+        doc(db, "calls", postCallId),
+        async callSnap => {
+          if (!callSnap.exists()) {
+            await cleanupPostCall();
+            return;
+          }
+          const callData = callSnap.data();
+          if (["ended", "rejected", "missed"].includes(callData.status)) {
+            await cleanupPostCall();
+            return;
+          }
+          if (callData.status === "accepted" && $("postCallStatus")) {
+            stopPostRingtone();
+            if (postCallRole === "callee") {
+              $("postCallStatus").textContent = "Connecting...";
+            }
+          }
+        },
+        error => console.error("Call status listener error:", error)
       );
 
       watchPostCandidates("callerCandidates");
