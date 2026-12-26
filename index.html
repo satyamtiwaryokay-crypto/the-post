@@ -962,12 +962,6 @@ select:focus-visible {
         </svg>
       </button>
 
-      <button type="button" class="chat-header-btn post-conference-header-btn"
-        title="Conference call" aria-label="Conference call"
-        onclick="startPostConference()">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 19c.4-3 2.5-4.8 6-4.8s5.6 1.8 6 4.8M15 14.8c2.8-.1 4.7 1.3 5 3.7"/></svg>
-      </button>
-
       <button type="button" class="chat-header-btn"
         title="Chat settings" aria-label="Chat settings"
         onclick="toggleChatSettings()">
@@ -1658,6 +1652,7 @@ function ensureCallUI() {
           <button class="post-call-control" id="postCameraButton" type="button" aria-label="Turn camera off" aria-pressed="false"><span class="post-call-icon" id="postCameraIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3"/></svg></span><small>Camera on</small></button>
         </div>
         <div class="post-call-control-group post-call-actions">
+          <button class="post-call-control" id="postConferenceFromCall" type="button" aria-label="Add people to conference" title="Start conference with friends"><span class="post-call-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 19c.4-3 2.5-4.8 6-4.8s5.6 1.8 6 4.8M15 14.8c2.8-.1 4.7 1.3 5 3.7"/></svg></span><small>Conference</small></button>
           <button class="post-call-control post-call-accept" id="postAcceptCall" type="button" aria-label="Accept call"><span class="post-call-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5c0 7.2 5.8 13 13 13h1.2a1.8 1.8 0 0 0 1.8-1.8v-2.1a1.8 1.8 0 0 0-1.5-1.8l-3.1-.5a1.8 1.8 0 0 0-1.7.7l-.9 1.1a14.2 14.2 0 0 1-4.4-4.4l1.1-.9a1.8 1.8 0 0 0 .7-1.7l-.5-3.1a1.8 1.8 0 0 0-1.8-1.5H6.3a1.8 1.8 0 0 0-1.8 1.8z"/></svg></span><small>Accept</small></button>
           <button class="post-call-control post-call-reject" id="postRejectCall" type="button" aria-label="Decline call"><span class="post-call-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5c0 7.2 5.8 13 13 13h1.2a1.8 1.8 0 0 0 1.8-1.8v-2.1a1.8 1.8 0 0 0-1.5-1.8l-3.1-.5a1.8 1.8 0 0 0-1.7.7l-.9 1.1a14.2 14.2 0 0 1-4.4-4.4l1.1-.9a1.8 1.8 0 0 0 .7-1.7l-.5-3.1a1.8 1.8 0 0 0-1.8-1.5H6.3a1.8 1.8 0 0 0-1.8 1.8z"/></svg></span><small>Decline</small></button>
           <button class="post-call-control post-call-end" id="postEndCall" type="button" aria-label="End call"><span class="post-call-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 13.2C5.1 10.9 8.3 9.7 12 9.7s6.9 1.2 9.4 3.5l-2.1 3.1c-.38.56-1.1.76-1.7.48l-2.35-1.08a2.9 2.9 0 0 0-2.5 0l-2.35 1.08c-.6.28-1.32.08-1.7-.48L2.6 13.2Z" fill="currentColor" stroke="none"/></svg></span><small>End call</small></button>
@@ -1681,6 +1676,7 @@ function ensureCallUI() {
   document.head.append(style); document.body.append(el);
   el.querySelector("#postCallWindowClose").onclick = () => closePostCall("ended");
   $("postAcceptCall").onclick = acceptPostCall;
+  $("postConferenceFromCall").onclick = startPostConferenceFromCall;
   $("postRejectCall").onclick = () => closePostCall("rejected");
   $("postEndCall").onclick = () => closePostCall("ended");
   $("postMuteButton").onclick = togglePostCallMute;
@@ -2247,6 +2243,23 @@ async function startPostConference() {
   }
 }
 window.startPostConference = startPostConference;
+
+// Start a conference directly from the active audio/video call screen.
+// The current one-to-one call is ended first; its chat partner is invited automatically.
+async function startPostConferenceFromCall() {
+  if (postConferenceRoomId) { showToast("A conference is already active."); return; }
+  if (!activeChatUser || !activeChatUser.id) {
+    showToast("Open the friend's chat first, then start a conference from the call screen.");
+    return;
+  }
+  if (postPc || postCallId) {
+    const proceed = confirm("Your current one-to-one call will end and a conference invitation will be sent to this friend. Continue?");
+    if (!proceed) return;
+    try { await closePostCall("ended"); }
+    catch (error) { console.warn("Could not close the one-to-one call:", error); }
+  }
+  await startPostConference();
+}
 
 async function acceptPostConferenceInvite(inviteId, inviteData) {
   try {
